@@ -3,12 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>YouTube Player</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 30px;
+            text-align: center;
+        }
+
+        input {
+            width: 500px;
+            max-width: 90%;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        iframe {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 1000px;
+            height: 560px;
+            border: none;
+            border-radius: 8px;
+            background: #000;
+        }
+    </style>
 </head>
 <body>
-    
-    <h1>Hello World !</h1>
-    <p>test3</p>
+
+    <h2>YouTube Player</h2>
+
+    <input
+        id="token"
+        type="text"
+        placeholder="Enter token..."
+    >
+
+    <button onclick="loadPlayer()">Load</button>
+
+    <br><br>
+
+    <iframe
+        id="player"
+        allowfullscreen
+    ></iframe>
+
+    <script>
+        function loadPlayer() {
+            const token = document.getElementById("token").value.trim();
+
+            if (!token) {
+                alert("Please enter a token.");
+                return;
+            }
+
+            document.getElementById("player").src =
+                `https://api.amaaan.net/player/youtube/${encodeURIComponent(token)}`;
+        }
+
+        document.getElementById("token").addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                loadPlayer();
+            }
+        });
+    </script>
 
 </body>
 </html>

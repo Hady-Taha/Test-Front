@@ -41,44 +41,11 @@
 <body>
 
     <h2>YouTube Player</h2>
-
-    <input
-        id="token"
-        type="text"
-        placeholder="Enter token..."
-    >
-
-    <button onclick="loadPlayer()">Load</button>
-
-    <br><br>
-
-    <iframe
-        id="player"
-        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-        allowfullscreen
-        webkitallowfullscreen
-        mozallowfullscreen
-    ></iframe>
-
-    <script>
-        function loadPlayer() {
-            const token = document.getElementById("token").value.trim();
-
-            if (!token) {
-                alert("Please enter a token.");
-                return;
-            }
-
-            document.getElementById("player").src =
-                `https://api.amaaan.net/player/youtube/${encodeURIComponent(token)}`;
-        }
-
-        document.getElementById("token").addEventListener("keydown", function (e) {
-            if (e.key === "Enter") {
-                loadPlayer();
-            }
-        });
-    </script>
+<iframe
+    src="https://api.amaaan.net/player/youtube/eyJ5b3V0dWJlX3VpZCI6ImFkMGI2ZmIzMDQ1ZjQ5ODFhNzgzM2NkMGZjYTI4OTQ0IiwiY3VzdG9tZXJfaWQiOjU5LCJ3aWQiOiIwMTAzMDI2NTIyOSIsImN1c3RvbWVyX2RhdGEiOm51bGx9:1wrkiN:Kxc0dNKCSDIXggjnF2t675bNDhSDMAvKrakbX1x8AWA"
+    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+    allowfullscreen>
+</iframe>
 
 </body>
 </html>

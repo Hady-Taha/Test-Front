@@ -1,56 +1,1685 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YouTube Player</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block">
+<style>
+  :root {
+    --font: "Google Sans", Roboto, "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+    --bg: #202124;
+    --surface: #3c4043;
+    --surface-hover: #4d5156;
+    --txt: #e8eaed;
+    --blue: #8ab4f8;
+    --blue-strong: #1a73e8;
+    --blue-dark: #0b57d0;
+    --red: #ea4335;
+    --red-hover: #ee675c;
+    --bar-h: 80px;
+    --ease: cubic-bezier(.2, 0, 0, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--font);
+    background: #fff;
+    color: #202124;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+  button:disabled { cursor: default; }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--blue-strong); outline-offset: 2px; }
+  h1, h2, p { margin: 0; }
+  .screen { height: 100%; }
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f5;
-            padding: 30px;
-            text-align: center;
-        }
+  /* Material Symbols icon */
+  .ms {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal; font-style: normal; font-size: 24px; line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; word-wrap: normal;
+    direction: ltr; display: inline-block; width: 1em; height: 1em; overflow: hidden; flex: none;
+    font-feature-settings: 'liga'; -webkit-font-feature-settings: 'liga';
+    font-variation-settings: 'FILL' 0;
+    user-select: none; pointer-events: none;
+  }
+  .ms.fill { font-variation-settings: 'FILL' 1; }
 
-        input {
-            width: 500px;
-            max-width: 90%;
-            padding: 12px;
-            font-size: 16px;
-        }
+  /* Tooltips */
+  [data-tip] { position: relative; }
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+    padding: 5px 8px; border-radius: 4px; background: rgba(60, 64, 67, .95); color: #fff;
+    font: 400 12px/16px var(--font); white-space: nowrap; pointer-events: none;
+    opacity: 0; transition: opacity .1s; z-index: 60;
+  }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transition-delay: .35s; }
+  .bar-right [data-tip]::after { left: auto; inset-inline-end: 0; transform: none; }
+  .menu-anchor.open [data-tip]::after { display: none; }
+  @media (hover: none) { [data-tip]::after { display: none; } }
 
-        button {
-            padding: 12px 20px;
-            font-size: 16px;
-            margin-left: 10px;
-            cursor: pointer;
-        }
+  /* Shared buttons */
+  .btn-primary {
+    height: 48px; padding: 0 32px; border-radius: 24px;
+    background: var(--blue-dark); color: #fff; font-size: 14px; font-weight: 500; letter-spacing: .01em;
+    transition: background .15s, box-shadow .15s;
+  }
+  .btn-primary:hover { background: #0e4eb5; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+  .btn-primary:disabled { background: #e3e3e3; color: #8a8a8a; box-shadow: none; }
+  .btn-outline {
+    height: 48px; padding: 0 24px; border-radius: 24px; border: 1px solid #747775;
+    color: var(--blue-dark); font-size: 14px; font-weight: 500;
+  }
+  .btn-outline:hover { background: rgba(11, 87, 208, .08); }
+  .btn-text {
+    height: 40px; padding: 0 16px; border-radius: 20px; color: var(--blue-dark); font-size: 14px; font-weight: 500;
+  }
+  .btn-text:hover { background: rgba(11, 87, 208, .08); }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #5f6368; flex: none;
+  }
+  .icon-btn:hover { background: rgba(60, 64, 67, .08); }
 
-        iframe {
-            margin-top: 20px;
-            width: 100%;
-            max-width: 1000px;
-            height: 560px;
-            border: none;
-            border-radius: 8px;
-            background: #000;
-        }
-    </style>
+  /* ───────────── Lobby (pre-join) ───────────── */
+  #lobby { display: flex; flex-direction: column; overflow: auto; background: #fff; }
+  .lobby-head {
+    height: 64px; flex: none; padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; color: #5f6368; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--blue-strong); color: #fff;
+    display: grid; place-items: center;
+  }
+  .lobby-clock { font-size: 18px; color: #5f6368; }
+  .lobby-main {
+    flex: 1; display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: 32px 56px; padding: 16px 24px 56px;
+  }
+  .preview-col { flex: 1 1 480px; max-width: 740px; min-width: 0; }
+  .preview {
+    position: relative; aspect-ratio: 16 / 9; background: #202124; border-radius: 16px; overflow: hidden;
+  }
+  .preview video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+  .preview-msg {
+    position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+    padding: 0 24px; color: #fff; font-size: 24px;
+  }
+  .preview-shade {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(rgba(0, 0, 0, .45), transparent 22%, transparent 68%, rgba(0, 0, 0, .55));
+  }
+  .preview-name {
+    position: absolute; top: 14px; inset-inline-start: 16px; max-width: 70%;
+    color: #fff; font-size: 14px; font-weight: 500; text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .preview-ctrls {
+    position: absolute; bottom: 16px; inset-inline: 0; display: flex; justify-content: center; gap: 24px;
+  }
+  .round {
+    width: 56px; height: 56px; border-radius: 50%; border: 1px solid #fff; color: #fff;
+    display: grid; place-items: center; transition: background .15s, border-color .15s;
+  }
+  .round:hover { background: rgba(255, 255, 255, .2); }
+  .round.off { background: var(--red); border-color: var(--red); }
+  .round.off:hover { background: var(--red-hover); border-color: var(--red-hover); }
+  .round:focus-visible { outline-color: #fff; }
+  .meter {
+    position: absolute; bottom: 30px; inset-inline-start: 16px; width: 28px; height: 28px;
+    border-radius: 50%; background: var(--blue-strong);
+    display: flex; align-items: center; justify-content: center; gap: 2px; --lvl: 0;
+  }
+  .meter i { width: 4px; border-radius: 2px; background: #fff; height: calc(4px + var(--lvl) * 6px); transition: height .08s; }
+  .meter i:nth-child(2) { height: calc(4px + var(--lvl) * 13px); }
+
+  .device-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 16px; }
+  .device {
+    display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 12px;
+    border-radius: 18px; color: #444746; font-size: 14px; min-width: 0; cursor: pointer;
+  }
+  .device:hover { background: #f1f3f4; }
+  .device .ms { font-size: 20px; }
+  .device select {
+    appearance: none; -webkit-appearance: none; border: 0; background: transparent; outline: none;
+    font: inherit; color: inherit; cursor: pointer; max-width: 150px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .join-col { flex: 0 1 380px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .join-col h1 { font-size: 36px; line-height: 44px; font-weight: 400; margin-bottom: 28px; }
+  .token-form { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+  .token-field { position: relative; display: block; width: 100%; }
+  .token-field input {
+    width: 100%; height: 56px; padding: 0 16px; border: 1px solid #747775; border-radius: 8px; outline: none;
+    background: #fff; color: #202124; font: inherit; font-size: 16px; direction: ltr; text-overflow: ellipsis;
+  }
+  .token-field input:hover { border-color: #202124; }
+  .token-field input:focus { border-color: var(--blue-dark); box-shadow: inset 0 0 0 1px var(--blue-dark); }
+  .token-field span {
+    position: absolute; top: 18px; inset-inline-start: 12px; padding: 0 4px; background: #fff;
+    color: #5f6368; font-size: 16px; line-height: 20px; pointer-events: none;
+    transition: top .15s var(--ease), font-size .15s var(--ease), color .15s;
+  }
+  .token-field input:focus + span, .token-field input:not(:placeholder-shown) + span { top: -8px; font-size: 12px; line-height: 16px; }
+  .token-field input:focus + span { color: var(--blue-dark); }
+  .token-form.invalid .token-field input { border-color: #b3261e; box-shadow: inset 0 0 0 1px #b3261e; }
+  .token-form.invalid .token-field span, .token-form.invalid .token-hint { color: #b3261e; }
+  .token-hint { align-self: stretch; margin: 4px 16px 0; font-size: 12px; line-height: 16px; color: #5f6368; text-align: start; }
+  .who { display: flex; align-items: center; gap: 10px; max-width: 100%; margin-top: 18px; font-size: 14px; color: #202124; }
+  .who-text { min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .join-room {
+    max-width: 100%; margin-top: 10px; padding: 6px 14px; border-radius: 16px; background: #f1f3f4; color: #444746;
+    font-size: 14px; direction: ltr; overflow-wrap: anywhere;
+  }
+  .token-form .btn-primary { margin-top: 24px; }
+  .lobby-error { margin-top: 18px; max-width: 360px; font-size: 14px; line-height: 20px; color: #b3261e; overflow-wrap: anywhere; }
+
+  /* ───────────── Meeting room ───────────── */
+  #room { position: relative; display: flex; flex-direction: column; background: var(--bg); color: var(--txt); }
+  #room button:focus-visible { outline-color: var(--blue); }
+  .room-body { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 16px 16px 0; }
+  #stage { position: relative; flex: 1; min-width: 0; }
+
+  .tile {
+    position: absolute; top: 0; left: 0; overflow: hidden;
+    background: var(--surface); border-radius: 12px; container-type: size;
+    animation: tile-in .2s var(--ease);
+  }
+  .tile.ready { transition: transform .25s var(--ease), width .25s var(--ease), height .25s var(--ease); }
+  #stage.resizing .tile { transition: none; }
+  @keyframes tile-in { from { opacity: 0; } }
+  .tile.floating { z-index: 5; box-shadow: 0 4px 16px rgba(0, 0, 0, .55); }
+  .tile video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; background: #202124;
+  }
+  .tile.has-video video { display: block; }
+  .tile.mirror video { transform: scaleX(-1); }
+  .tile.screen video { object-fit: contain; background: #000; }
+  .tile::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    border: 3px solid transparent; transition: border-color .15s;
+  }
+  .tile.speaking::after { border-color: var(--blue); }
+
+  .tile-center { position: absolute; inset: 0; display: grid; place-items: center; }
+  .tile.has-video .tile-center { display: none; }
+  .avatar {
+    width: clamp(36px, 32cqmin, 180px); aspect-ratio: 1; border-radius: 50%;
+    display: grid; place-items: center; color: #fff; font-size: clamp(16px, 14cqmin, 80px); line-height: 1;
+  }
+  .tile-name {
+    position: absolute; bottom: 8px; inset-inline-start: 12px; max-width: calc(100% - 24px);
+    display: flex; align-items: center; gap: 6px;
+    color: #fff; font-size: 14px; font-weight: 500; text-shadow: 0 1px 2px rgba(0, 0, 0, .7), 0 0 2px rgba(0, 0, 0, .4);
+  }
+  .tile-name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hand-ic { display: none; font-size: 18px; }
+  .tile.hand .hand-ic { display: inline-block; }
+  .tile.hand .tile-name { background: #fff; color: #202124; text-shadow: none; padding: 4px 10px 4px 8px; border-radius: 16px; }
+
+  .tile-badge {
+    position: absolute; top: 10px; inset-inline-end: 10px; width: 28px; height: 28px; border-radius: 50%;
+    display: none; place-items: center; color: #fff;
+  }
+  .tile-badge .ms { font-size: 18px; }
+  .tile-badge .bars { display: none; }
+  .tile.mic-off .tile-badge { display: grid; background: rgba(32, 33, 36, .65); }
+  .tile.speaking:not(.mic-off) .tile-badge { display: grid; background: var(--blue-strong); }
+  .tile.speaking:not(.mic-off) .tile-badge .ms { display: none; }
+  .tile.speaking:not(.mic-off) .tile-badge .bars { display: flex; }
+  .tile.screen .tile-badge { display: none; }
+  .bars { align-items: center; gap: 2px; height: 14px; }
+  .bars i { width: 4px; height: 4px; border-radius: 2px; background: #fff; animation: bar .45s ease-in-out infinite alternate; }
+  .bars i:nth-child(2) { animation-delay: -.22s; animation-duration: .35s; }
+  .bars i:nth-child(3) { animation-delay: -.1s; }
+  @keyframes bar { to { height: 13px; } }
+
+  .tile-actions {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3;
+    display: flex; gap: 4px; padding: 4px; border-radius: 28px; background: rgba(32, 33, 36, .65);
+    opacity: 0; transition: opacity .15s;
+  }
+  .tile:hover .tile-actions, .tile-actions:focus-within { opacity: 1; }
+  #stage.solo .tile-actions, .tile.screen.self .tile-actions { display: none; }
+  .tile-act { width: 40px; height: 40px; border-radius: 50%; color: #fff; display: grid; place-items: center; }
+  .tile-act:hover { background: rgba(255, 255, 255, .16); }
+
+  .present-card { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px; text-align: center; }
+  .present-card .ms { font-size: clamp(28px, 12cqmin, 56px); color: var(--blue); }
+  .present-text { font-size: clamp(13px, 5cqmin, 24px); }
+  .btn-stop {
+    height: 36px; padding: 0 20px; border-radius: 18px; background: var(--blue); color: #202124;
+    font-size: 14px; font-weight: 500;
+  }
+  .btn-stop:hover { background: #a1c3fa; }
+
+  @container (max-width: 220px) {
+    .tile-name { font-size: 12px; bottom: 6px; inset-inline-start: 8px; max-width: calc(100% - 16px); }
+    .tile-badge { top: 6px; inset-inline-end: 6px; width: 22px; height: 22px; }
+    .tile-badge .ms { font-size: 14px; }
+    .tile-actions { display: none; }
+    .present-card .btn-stop { display: none; }
+  }
+
+  /* Side panel */
+  #panel {
+    width: 360px; flex: none; display: flex; flex-direction: column; overflow: hidden;
+    background: #fff; color: #202124; border-radius: 16px;
+  }
+  .panel-head {
+    height: 64px; flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding-inline: 24px 12px;
+  }
+  .panel-head h2 { font-size: 18px; font-weight: 400; }
+  .panel-view { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+  .panel-sub {
+    padding: 8px 24px; font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #5f6368;
+  }
+  .person { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 24px; }
+  .avatar-sm {
+    width: 32px; height: 32px; flex: none; border-radius: 50%; color: #fff;
+    display: grid; place-items: center; font-size: 14px;
+  }
+  .person-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .person-icons { display: flex; gap: 8px; color: #5f6368; }
+  .person-icons .ms { font-size: 20px; }
+
+  #viewChat { overflow: hidden; }
+  .chat-notice {
+    flex: none; margin: 0 16px 8px; padding: 12px; border-radius: 8px; background: #f1f3f4;
+    font-size: 12px; line-height: 16px; color: #5f6368; text-align: center;
+  }
+  .chat-log { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 24px; }
+  .msg { margin-bottom: 16px; }
+  .msg-head { display: flex; align-items: baseline; gap: 8px; }
+  .msg-name { font-size: 13px; font-weight: 500; }
+  .msg-time { font-size: 12px; color: #5f6368; }
+  .msg-text { margin-top: 2px; font-size: 13px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .chat-form {
+    flex: none; display: flex; align-items: center; height: 48px; margin: 8px 16px 16px;
+    padding-inline: 16px 4px; border-radius: 24px; background: #f1f3f4;
+  }
+  .chat-form input {
+    flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: #202124;
+  }
+  .chat-form .icon-btn { color: var(--blue-strong); }
+  .chat-form .icon-btn:disabled { color: #bdc1c6; background: none; }
+  [dir="rtl"] .chat-form .ms { transform: scaleX(-1); }
+
+  .info-body { padding: 4px 24px 24px; font-size: 14px; line-height: 20px; }
+  .info-label { font-size: 16px; font-weight: 500; margin-bottom: 8px; }
+  .info-line { color: #5f6368; overflow-wrap: anywhere; direction: ltr; text-align: start; }
+  .btn-link {
+    display: inline-flex; align-items: center; gap: 8px; height: 36px; margin: 14px -12px 0; padding: 0 12px;
+    border-radius: 18px; color: var(--blue-strong); font-size: 14px; font-weight: 500;
+  }
+  .btn-link:hover { background: rgba(26, 115, 232, .08); }
+  .btn-link .ms { font-size: 20px; }
+
+  /* Bottom bar */
+  .bar { height: var(--bar-h); flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .bar-left {
+    flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px;
+    font-size: 16px; font-weight: 500; white-space: nowrap;
+  }
+  .bar-sep { color: #9aa0a6; font-weight: 400; }
+  .room-name { overflow: hidden; text-overflow: ellipsis; direction: ltr; }
+  .bar-center { flex: none; display: flex; align-items: center; gap: 12px; }
+  .bar-right { flex: 1 1 0; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .ctl {
+    width: 48px; height: 48px; border-radius: 50%; background: var(--surface); color: #fff;
+    display: grid; place-items: center; transition: background .15s;
+  }
+  .ctl:hover { background: var(--surface-hover); }
+  .ctl.off { background: var(--red); }
+  .ctl.off:hover { background: var(--red-hover); }
+  .ctl.on { background: var(--blue); color: #202124; }
+  .ctl.on:hover { background: #a1c3fa; }
+  .ctl.leave { width: 64px; border-radius: 24px; background: var(--red); }
+  .ctl.leave:hover { background: var(--red-hover); }
+  .side-btn { width: 48px; height: 48px; border-radius: 50%; color: #fff; display: grid; place-items: center; }
+  .side-btn:hover { background: rgba(232, 234, 237, .1); }
+  .side-btn.active { color: var(--blue); }
+  .side-btn.active .ms { font-variation-settings: 'FILL' 1; }
+  .count {
+    position: absolute; top: 2px; inset-inline-end: 0; min-width: 18px; height: 18px; padding: 0 4px;
+    border-radius: 9px; background: #5f6368; color: #fff; font-size: 11px; line-height: 18px; text-align: center;
+  }
+  .dot {
+    position: absolute; top: 9px; inset-inline-end: 9px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--blue); border: 2px solid var(--bg);
+  }
+
+  .menu-anchor { position: relative; }
+  .menu {
+    position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); z-index: 40;
+    min-width: 220px; padding: 8px 0; border-radius: 8px; background: #303134; color: var(--txt);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .5);
+  }
+  .menu button {
+    display: flex; align-items: center; gap: 16px; width: 100%; height: 48px; padding: 0 16px;
+    font-size: 14px; text-align: start; white-space: nowrap;
+  }
+  .menu button:hover { background: rgba(232, 234, 237, .08); }
+
+  .pill-note {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 30;
+    padding: 10px 18px; border-radius: 20px; background: #fff; color: #202124; font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .4); white-space: nowrap;
+  }
+  button.pill-note { background: var(--blue); font-weight: 500; }
+
+  /* Toasts */
+  #toasts {
+    position: fixed; inset-inline-start: 24px; bottom: calc(var(--bar-h) + 12px); z-index: 50;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    max-width: min(340px, calc(100vw - 48px)); padding: 12px 16px; border-radius: 8px;
+    background: #fff; color: #202124; font-size: 14px; line-height: 20px; overflow-wrap: anywhere;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .35); animation: toast-in .2s var(--ease);
+    transition: opacity .2s;
+  }
+  .toast.out { opacity: 0; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+  /* Settings dialog */
+  dialog.settings {
+    width: min(440px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 16px;
+    font-family: var(--font); color: #202124; box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+  }
+  dialog.settings::backdrop { background: rgba(0, 0, 0, .6); }
+  .settings-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 8px 24px; padding-inline: 24px 12px; }
+  .settings-head h2 { font-size: 22px; font-weight: 400; }
+  .settings-body { display: grid; gap: 18px; padding: 8px 24px; }
+  .field-label { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: var(--blue-strong); }
+  .field-label .ms { font-size: 20px; }
+  .field select {
+    width: 100%; height: 44px; padding: 0 12px; border: 1px solid #dadce0; border-radius: 8px;
+    background: #fff; color: #202124; font: inherit; font-size: 14px;
+  }
+  .settings-foot { display: flex; justify-content: flex-end; padding: 12px 16px 16px; }
+
+  /* ───────────── Ended ───────────── */
+  #ended { display: grid; place-items: center; background: #fff; }
+  .ended-box { padding: 24px; text-align: center; }
+  .ended-box h1 { font-size: 36px; line-height: 44px; font-weight: 400; margin-bottom: 32px; }
+  .ended-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+
+  /* ───────────── Small screens ───────────── */
+  @media (max-width: 900px) {
+    .bar-left { display: none; }
+    .bar-center { flex: 1; justify-content: center; }
+    .bar-right { flex: none; }
+    #panel { position: absolute; inset: 0 0 var(--bar-h) 0; width: auto; border-radius: 0; z-index: 20; }
+  }
+  @media (max-width: 560px) {
+    :root { --bar-h: 68px; }
+    .room-body { padding: 8px 8px 0; }
+    .bar { padding: 0 8px; gap: 4px; }
+    .bar-center { gap: 6px; }
+    .ctl, .side-btn { width: 40px; height: 40px; }
+    .ctl.leave { width: 52px; }
+    #btnInfo { display: none; }
+    .lobby-main { padding: 8px 16px 32px; gap: 24px; }
+    .join-col h1, .ended-box h1 { font-size: 28px; line-height: 36px; }
+    .preview-msg { font-size: 18px; }
+    .round { width: 48px; height: 48px; }
+  }
+</style>
 </head>
 <body>
 
-    <h2>YouTube Player 4</h2>
-    <iframe
-        id="videoFrame"
-        width="100%"
-        height="100%"
-        src="https://api.amaaan.net/video/youtube/preview/a34dec4030b74f729b86b8bbffd575fb/"
-        frameborder="0"
-        allow="autoplay; fullscreen; picture-in-picture"
-        allowfullscreen
-        webkitallowfullscreen>
-    </iframe>
+<!-- ═════════════ Lobby ═════════════ -->
+<section id="lobby" class="screen">
+  <header class="lobby-head">
+    <div class="brand">
+      <span class="brand-mark"><span class="ms fill">videocam</span></span>
+      <span data-i18n="brand">Live Room</span>
+    </div>
+    <div class="lobby-clock" id="lobbyClock"></div>
+  </header>
 
+  <div class="lobby-main">
+    <div class="preview-col">
+      <div class="preview">
+        <video id="previewVideo" autoplay playsinline muted hidden></video>
+        <div class="preview-msg" id="previewMsg"></div>
+        <div class="preview-shade"></div>
+        <div class="preview-name" id="previewName"></div>
+        <div class="meter" id="meter" hidden><i></i><i></i><i></i></div>
+        <div class="preview-ctrls">
+          <button class="round" id="lobbyMic" type="button"><span class="ms">mic</span></button>
+          <button class="round" id="lobbyCam" type="button"><span class="ms">videocam</span></button>
+        </div>
+      </div>
+      <div class="device-row">
+        <label class="device"><span class="ms">mic</span><select id="selMic" data-kind="audioinput" data-i18n-label="mic"></select><span class="ms">expand_more</span></label>
+        <label class="device" id="devSpkWrap"><span class="ms">volume_up</span><select id="selSpk" data-kind="audiooutput" data-i18n-label="speaker"></select><span class="ms">expand_more</span></label>
+        <label class="device"><span class="ms">videocam</span><select id="selCam" data-kind="videoinput" data-i18n-label="camera"></select><span class="ms">expand_more</span></label>
+      </div>
+    </div>
+
+    <div class="join-col">
+      <h1 data-i18n="ready">Ready to join?</h1>
+      <form class="token-form" id="tokenForm" novalidate>
+        <label class="token-field">
+          <input id="tokenInput" type="text" placeholder=" " autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <span data-i18n="tokenLabel">Access token</span>
+        </label>
+        <p class="token-hint" id="tokenHint"></p>
+        <div class="who" id="who" hidden>
+          <span class="avatar-sm" id="whoAvatar"></span>
+          <span class="who-text" id="whoText"></span>
+        </div>
+        <div class="join-room" id="joinRoom" hidden></div>
+        <button class="btn-primary" id="joinBtn" type="submit">Join now</button>
+      </form>
+      <p class="lobby-error" id="lobbyError" role="alert" hidden></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ Meeting room ═════════════ -->
+<section id="room" class="screen" hidden>
+  <div class="pill-note" id="banner" role="status" hidden></div>
+  <button class="pill-note" id="soundBtn" type="button" data-i18n="enableSound" hidden></button>
+
+  <div class="room-body">
+    <div id="stage"></div>
+
+    <aside id="panel" hidden>
+      <div class="panel-head">
+        <h2 id="panelTitle"></h2>
+        <button class="icon-btn" id="panelClose" type="button" data-i18n-label="close"><span class="ms">close</span></button>
+      </div>
+
+      <div class="panel-view" id="viewPeople" hidden>
+        <div class="panel-sub" data-i18n="inMeeting"></div>
+        <div id="peopleList"></div>
+      </div>
+
+      <div class="panel-view" id="viewChat" hidden>
+        <div class="chat-notice" data-i18n="chatNotice"></div>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" autocomplete="off" maxlength="1000">
+          <button class="icon-btn" id="chatSend" type="submit" data-i18n-label="send" disabled><span class="ms fill">send</span></button>
+        </form>
+      </div>
+
+      <div class="panel-view" id="viewInfo" hidden>
+        <div class="info-body">
+          <div class="info-label" data-i18n="joinInfo"></div>
+          <div class="info-line" id="infoRoom"></div>
+          <div class="info-line" id="infoServer"></div>
+          <button class="btn-link" id="copyInfo" type="button"><span class="ms">content_copy</span><span data-i18n="copyInfo"></span></button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="bar">
+    <div class="bar-left">
+      <span id="clock"></span><span class="bar-sep">|</span><span class="room-name" id="roomName"></span>
+    </div>
+
+    <div class="bar-center">
+      <button class="ctl" id="btnMic" type="button"><span class="ms">mic</span></button>
+      <button class="ctl" id="btnCam" type="button"><span class="ms">videocam</span></button>
+      <button class="ctl" id="btnShare" type="button"><span class="ms">present_to_all</span></button>
+      <button class="ctl" id="btnHand" type="button"><span class="ms">back_hand</span></button>
+      <div class="menu-anchor" id="menuAnchor">
+        <button class="ctl" id="btnMore" type="button" data-i18n-tip="more" aria-haspopup="menu"><span class="ms">more_vert</span></button>
+        <div class="menu" id="menu" role="menu" hidden>
+          <button type="button" id="miFull" role="menuitem"><span class="ms">fullscreen</span><span id="miFullText"></span></button>
+          <button type="button" id="miSettings" role="menuitem"><span class="ms">settings</span><span data-i18n="settings"></span></button>
+        </div>
+      </div>
+      <button class="ctl leave" id="btnLeave" type="button" data-i18n-tip="leave"><span class="ms fill">call_end</span></button>
+    </div>
+
+    <div class="bar-right">
+      <button class="side-btn" id="btnInfo" type="button" data-panel="info" data-i18n-tip="details"><span class="ms">info</span></button>
+      <button class="side-btn" id="btnPeople" type="button" data-panel="people" data-i18n-tip="people"><span class="ms">group</span><span class="count" id="peopleCount">1</span></button>
+      <button class="side-btn" id="btnChat" type="button" data-panel="chat" data-i18n-tip="chat"><span class="ms">chat</span><span class="dot" id="chatDot" hidden></span></button>
+    </div>
+  </footer>
+
+  <div id="audioSink" hidden></div>
+</section>
+
+<!-- ═════════════ Left / ended ═════════════ -->
+<section id="ended" class="screen" hidden>
+  <div class="ended-box">
+    <h1 id="endedTitle"></h1>
+    <div class="ended-actions">
+      <button class="btn-outline" id="rejoinBtn" type="button" data-i18n="rejoin"></button>
+      <button class="btn-primary" id="homeBtn" type="button" data-i18n="home"></button>
+    </div>
+  </div>
+</section>
+
+<dialog class="settings" id="settings">
+  <div class="settings-head">
+    <h2 data-i18n="settings"></h2>
+    <button class="icon-btn" id="settingsClose" type="button" data-i18n-label="close"><span class="ms">close</span></button>
+  </div>
+  <div class="settings-body">
+    <div class="field">
+      <div class="field-label"><span class="ms">mic</span><span data-i18n="mic"></span></div>
+      <select id="setMic" data-kind="audioinput" data-i18n-label="mic"></select>
+    </div>
+    <div class="field" id="setSpkRow">
+      <div class="field-label"><span class="ms">volume_up</span><span data-i18n="speaker"></span></div>
+      <select id="setSpk" data-kind="audiooutput" data-i18n-label="speaker"></select>
+    </div>
+    <div class="field">
+      <div class="field-label"><span class="ms">videocam</span><span data-i18n="camera"></span></div>
+      <select id="setCam" data-kind="videoinput" data-i18n-label="camera"></select>
+    </div>
+  </div>
+  <div class="settings-foot"><button class="btn-text" id="settingsDone" type="button" data-i18n="done"></button></div>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  /* ─────────────────────────── Config ───────────────────────────
+     url   : LiveKit server (wss://)
+     token : optional — only pre-fills the token box. Normally the visitor pastes the access token
+             (the JWT printed by test2.py) into the box on the join screen; it is the gate to the meeting.
+     Both can also come from the address bar:  live-room.html?token=…&url=wss://…&lang=ar|en
+     The API secret must never be placed in this file — only a token. */
+  const CONFIG = {
+    url: 'wss://live-test.easy-tech.ai',
+    token: '',
+  };
+
+  const qs = new URLSearchParams(location.search);
+  const LIVEKIT_URL = qs.get('url') || CONFIG.url;
+  const LK = window.LivekitClient;
+
+  /* ─────────────────────────── i18n ─────────────────────────── */
+  const STR = {
+    en: {
+      brand: 'Live Room',
+      ready: 'Ready to join?',
+      joiningAs: 'Joining as {name}',
+      joinNow: 'Join now',
+      joining: 'Joining…',
+      camOff: 'Camera is off',
+      camStarting: 'Camera is starting',
+      camBlocked: 'Camera is blocked or not found',
+      micOnTip: 'Turn off microphone (ctrl + d)',
+      micOffTip: 'Turn on microphone (ctrl + d)',
+      camOnTip: 'Turn off camera (ctrl + e)',
+      camOffTip: 'Turn on camera (ctrl + e)',
+      present: 'Present now',
+      stopPresent: 'Stop presenting',
+      raiseHand: 'Raise hand',
+      lowerHand: 'Lower hand',
+      more: 'More options',
+      leave: 'Leave call',
+      details: 'Meeting details',
+      people: 'People',
+      chat: 'Chat with everyone',
+      chatTitle: 'In-call messages',
+      chatNotice: 'Messages can only be seen by people in the call when the message is sent. All messages are deleted when the call ends.',
+      chatPh: 'Send a message',
+      send: 'Send message',
+      inMeeting: 'In the meeting',
+      joinInfo: 'Joining info',
+      copyInfo: 'Copy joining info',
+      copied: 'Copied joining info',
+      you: 'You',
+      youSuffix: '{name} (You)',
+      presentation: '{name} (Presentation)',
+      youPresent: "You're presenting to everyone",
+      fullscreen: 'Full screen',
+      exitFullscreen: 'Exit full screen',
+      settings: 'Settings',
+      mic: 'Microphone',
+      speaker: 'Speakers',
+      camera: 'Camera',
+      defaultDev: 'System default',
+      done: 'Done',
+      close: 'Close',
+      pin: 'Pin to screen',
+      unpin: 'Unpin',
+      left: 'You left the meeting',
+      removed: "You've been removed from the meeting",
+      ended: 'The meeting has ended',
+      duplicate: 'You joined this meeting from another tab or device',
+      lost: 'You lost connection to the meeting',
+      rejoin: 'Rejoin',
+      home: 'Return to home screen',
+      reconnecting: 'Reconnecting…',
+      enableSound: 'Click to turn on sound',
+      tokenLabel: 'Access token',
+      tokenHint: 'Paste your access token to join the meeting',
+      tokenBad: "This doesn't look like a valid access token",
+      tokenExpired: 'This access token has expired. Ask for a new one.',
+      sdkFailed: "Couldn't load the LiveKit SDK. Check your internet connection and reload.",
+      joinFailed: "Couldn't join the meeting: {msg}",
+      joined: '{name} joined',
+      leftRoom: '{name} left',
+      handUp: '{name} raised a hand',
+      micErr: "Can't access your microphone",
+      camErr: "Can't access your camera",
+      shareErr: "Couldn't share your screen",
+      deviceErr: "Couldn't switch device",
+      sendErr: "Message couldn't be sent",
+    },
+    ar: {
+      brand: 'Live Room',
+      ready: 'هل أنت مستعد للانضمام؟',
+      joiningAs: 'ستنضم باسم {name}',
+      joinNow: 'الانضمام الآن',
+      joining: 'جارٍ الانضمام…',
+      camOff: 'الكاميرا متوقفة',
+      camStarting: 'جارٍ تشغيل الكاميرا',
+      camBlocked: 'الكاميرا محظورة أو غير متوفرة',
+      micOnTip: 'إيقاف الميكروفون (ctrl + d)',
+      micOffTip: 'تشغيل الميكروفون (ctrl + d)',
+      camOnTip: 'إيقاف الكاميرا (ctrl + e)',
+      camOffTip: 'تشغيل الكاميرا (ctrl + e)',
+      present: 'مشاركة الشاشة الآن',
+      stopPresent: 'إيقاف المشاركة',
+      raiseHand: 'رفع اليد',
+      lowerHand: 'إنزال اليد',
+      more: 'خيارات إضافية',
+      leave: 'مغادرة المكالمة',
+      details: 'تفاصيل الاجتماع',
+      people: 'المشاركون',
+      chat: 'محادثة مع الجميع',
+      chatTitle: 'الرسائل أثناء المكالمة',
+      chatNotice: 'لا يمكن رؤية الرسائل إلا من المشاركين في المكالمة وقت إرسالها، ويتم حذف جميع الرسائل عند انتهاء المكالمة.',
+      chatPh: 'إرسال رسالة',
+      send: 'إرسال الرسالة',
+      inMeeting: 'في الاجتماع',
+      joinInfo: 'معلومات الانضمام',
+      copyInfo: 'نسخ معلومات الانضمام',
+      copied: 'تم نسخ معلومات الانضمام',
+      you: 'أنت',
+      youSuffix: '{name} (أنت)',
+      presentation: '{name} (عرض تقديمي)',
+      youPresent: 'أنت تشارك شاشتك مع الجميع',
+      fullscreen: 'ملء الشاشة',
+      exitFullscreen: 'الخروج من وضع ملء الشاشة',
+      settings: 'الإعدادات',
+      mic: 'الميكروفون',
+      speaker: 'مكبّرات الصوت',
+      camera: 'الكاميرا',
+      defaultDev: 'الافتراضي',
+      done: 'تم',
+      close: 'إغلاق',
+      pin: 'تثبيت على الشاشة',
+      unpin: 'إلغاء التثبيت',
+      left: 'لقد غادرت الاجتماع',
+      removed: 'تمت إزالتك من الاجتماع',
+      ended: 'انتهى الاجتماع',
+      duplicate: 'لقد انضممت إلى هذا الاجتماع من تبويب أو جهاز آخر',
+      lost: 'انقطع اتصالك بالاجتماع',
+      rejoin: 'إعادة الانضمام',
+      home: 'العودة إلى الشاشة الرئيسية',
+      reconnecting: 'جارٍ إعادة الاتصال…',
+      enableSound: 'انقر لتشغيل الصوت',
+      tokenLabel: 'رمز الدخول (Token)',
+      tokenHint: 'الصق رمز الدخول (Token) للانضمام إلى الاجتماع',
+      tokenBad: 'هذا لا يبدو رمز دخول صالحًا',
+      tokenExpired: 'انتهت صلاحية رمز الدخول. اطلب رمزًا جديدًا.',
+      sdkFailed: 'تعذّر تحميل مكتبة LiveKit. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.',
+      joinFailed: 'تعذّر الانضمام إلى الاجتماع: {msg}',
+      joined: 'انضم {name}',
+      leftRoom: 'غادر {name}',
+      handUp: 'رفع {name} يده',
+      micErr: 'تعذّر الوصول إلى الميكروفون',
+      camErr: 'تعذّر الوصول إلى الكاميرا',
+      shareErr: 'تعذّرت مشاركة الشاشة',
+      deviceErr: 'تعذّر تبديل الجهاز',
+      sendErr: 'تعذّر إرسال الرسالة',
+    },
+  };
+  const lang = (qs.get('lang') || navigator.language || 'en').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+  const rtl = lang === 'ar';
+  const locale = rtl ? 'ar-u-nu-latn' : 'en-US';
+  const t = (key, vars) => {
+    let s = STR[lang][key] ?? STR.en[key] ?? key;
+    if (vars) for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
+    return s;
+  };
+  document.documentElement.lang = lang;
+  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+
+  /* ─────────────────────────── DOM helpers ─────────────────────────── */
+  const els = {};
+  document.querySelectorAll('[id]').forEach((el) => { els[el.id] = el; });
+
+  const h = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  };
+  const icon = (name, fill) => h('span', 'ms' + (fill ? ' fill' : ''), name);
+  const setTip = (el, key) => { const s = t(key); el.dataset.tip = s; el.setAttribute('aria-label', s); };
+  const fmtTime = (d) => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(d);
+
+  const COLORS = ['#1a73e8', '#d93025', '#188038', '#e37400', '#a142f4', '#007b83', '#b06000', '#9334e6', '#12b5cb', '#e52592', '#3f51b5', '#5f6368'];
+  const colorFor = (id) => { let n = 0; for (const ch of String(id)) n = (n * 31 + ch.codePointAt(0)) >>> 0; return COLORS[n % COLORS.length]; };
+  const initial = (name) => (Array.from(String(name || '?').trim())[0] || '?').toUpperCase();
+
+  function toast(text, ms = 4000) {
+    const el = h('div', 'toast', text);
+    els.toasts.append(el);
+    while (els.toasts.children.length > 4) els.toasts.firstChild.remove();
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 220); }, ms);
+  }
+
+  function decodeJwt(token) {
+    try {
+      const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(part + '==='.slice((part.length + 3) % 4));
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+    } catch (e) { return null; }
+  }
+
+  /* ─────────────────────────── State ─────────────────────────── */
+  let token = '';                                  // whatever is in the token box
+  let claims = null;                               // its decoded payload (name, identity, room, expiry)
+  const tokenRoom = () => (claims && claims.video && claims.video.room) || '';
+  const tokenName = () => (claims && (claims.name || claims.sub)) || '';
+
+  let screen = 'lobby';
+  let room = null;
+  let joining = false;
+  const want = { mic: true, cam: true };          // what the user wants on
+  const preview = { mic: null, cam: null };       // lobby tracks
+  const pending = { mic: null, cam: null };       // lobby tracks being published after join
+  const acquiring = { mic: false, cam: false };
+  const lobbyErr = { mic: null, cam: null };
+  const busy = { mic: false, cam: false, share: false };
+  const devices = { audioinput: '', videoinput: '', audiooutput: '' };
+
+  const tiles = new Map();                         // key -> tile
+  const audioEls = new Map();                      // remote audio track -> <audio>
+  const hands = new Set();                         // identities with a raised hand
+  let handRaised = false;
+  let pinned = null;
+  let panel = null;                                // 'people' | 'chat' | 'info' | null
+  let unread = 0;
+  const chat = { group: null, sender: null, time: 0 };
+  const meter = { ctx: null, raf: 0 };
+
+  const CHAT_TOPIC = 'lk-chat-topic';
+  const HAND_TOPIC = 'hand';
+  const SRC = LK ? { mic: LK.Track.Source.Microphone, cam: LK.Track.Source.Camera, screen: LK.Track.Source.ScreenShare } : {};
+  const isLocal = (p) => !!LK && p instanceof LK.LocalParticipant;
+  const displayName = (p) => p.name || p.identity || '?';
+
+  function showScreen(name) {
+    screen = name;
+    els.lobby.hidden = name !== 'lobby';
+    els.room.hidden = name !== 'room';
+    els.ended.hidden = name !== 'ended';
+  }
+
+  function setLobbyError(msg) {
+    els.lobbyError.textContent = msg || '';
+    els.lobbyError.hidden = !msg;
+  }
+
+  /* ─────────────────────────── Token gate ─────────────────────────── */
+  // '' when the token can be used, 'empty' when nothing was entered, otherwise the reason it is rejected.
+  function tokenProblem() {
+    if (!token) return 'empty';
+    if (!claims || typeof claims !== 'object' || !claims.video) return t('tokenBad');
+    if (claims.exp && claims.exp * 1000 < Date.now()) return t('tokenExpired');
+    return '';
+  }
+
+  function setToken(value) {
+    // Accept a paste of the whole "Token: eyJ…" line, quotes included.
+    const raw = String(value || '').trim();
+    const jwt = raw.match(/[\w-]+\.[\w-]+\.[\w-]+/);
+    token = jwt ? jwt[0] : raw;
+    claims = token ? decodeJwt(token) : null;
+    renderToken();
+  }
+
+  function renderToken() {
+    const problem = tokenProblem();
+    const ok = !problem;
+    const name = ok ? tokenName() : '';
+    els.tokenForm.classList.toggle('invalid', !ok && problem !== 'empty');
+    els.tokenHint.textContent = ok ? '' : problem === 'empty' ? t('tokenHint') : problem;
+    els.tokenHint.hidden = ok;
+    els.who.hidden = !name;
+    els.whoText.textContent = name ? t('joiningAs', { name }) : '';
+    els.whoAvatar.textContent = name ? initial(name) : '';
+    els.whoAvatar.style.background = name ? colorFor(claims.sub || name) : '';
+    els.joinRoom.textContent = ok ? tokenRoom() : '';
+    els.joinRoom.hidden = !(ok && tokenRoom());
+    els.previewName.textContent = name;
+    renderLobby();
+  }
+
+  /* ─────────────────────────── Lobby ─────────────────────────── */
+  const audioOpts = () => ({ deviceId: devices.audioinput || undefined, echoCancellation: true, noiseSuppression: true, autoGainControl: true });
+  const videoOpts = () => ({ deviceId: devices.videoinput || undefined, resolution: LK.VideoPresets.h720.resolution });
+
+  function renderLobby() {
+    const live = !!preview.cam;
+    els.previewVideo.hidden = !live;
+    els.previewMsg.hidden = live;
+    els.previewMsg.textContent = acquiring.cam ? t('camStarting') : lobbyErr.cam ? t('camBlocked') : t('camOff');
+    setToggle(els.lobbyMic, 'mic', want.mic);
+    setToggle(els.lobbyCam, 'cam', want.cam);
+    els.meter.hidden = !preview.mic;
+    els.joinBtn.textContent = joining ? t('joining') : t('joinNow');
+    els.joinBtn.disabled = joining || !LK || !!tokenProblem();
+    els.tokenInput.readOnly = joining;
+  }
+
+  function setToggle(btn, kind, on) {
+    btn.classList.toggle('off', !on);
+    btn.firstElementChild.textContent = kind === 'mic' ? (on ? 'mic' : 'mic_off') : (on ? 'videocam' : 'videocam_off');
+    setTip(btn, kind + (on ? 'OnTip' : 'OffTip'));
+    btn.setAttribute('aria-pressed', String(on));
+  }
+
+  function startMeter(track) {
+    stopMeter();
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.5;
+      ctx.createMediaStreamSource(new MediaStream([track.mediaStreamTrack])).connect(analyser);
+      const buf = new Uint8Array(analyser.frequencyBinCount);
+      meter.ctx = ctx;
+      const tick = () => {
+        analyser.getByteFrequencyData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) sum += buf[i];
+        els.meter.style.setProperty('--lvl', Math.min(1, sum / buf.length / 50).toFixed(2));
+        meter.raf = requestAnimationFrame(tick);
+      };
+      tick();
+    } catch (e) { /* level meter is cosmetic */ }
+  }
+
+  function stopMeter() {
+    cancelAnimationFrame(meter.raf);
+    if (meter.ctx) { meter.ctx.close().catch(() => {}); meter.ctx = null; }
+    els.meter.style.setProperty('--lvl', 0);
+  }
+
+  // Takes ownership of a freshly captured local track.
+  function adopt(kind, track) {
+    if (!want[kind]) { track.stop(); return; }
+    if (screen === 'lobby') {
+      preview[kind] = track;
+      if (kind === 'cam') track.attach(els.previewVideo); else startMeter(track);
+    } else if (screen === 'room' && room && !pending[kind] && !room.localParticipant.getTrackPublication(SRC[kind])) {
+      // Capture finished after the user had already joined.
+      const r = room;
+      r.localParticipant.publishTrack(track).then(() => { if (room === r) syncAll(); }, () => track.stop());
+    } else {
+      track.stop();
+    }
+  }
+
+  function releasePreview(kind) {
+    const track = preview[kind];
+    if (!track) return;
+    preview[kind] = null;
+    if (kind === 'cam') track.detach(els.previewVideo); else stopMeter();
+    track.stop();
+  }
+
+  async function acquire(kind) {
+    if (!LK || acquiring[kind]) return;
+    acquiring[kind] = true;
+    lobbyErr[kind] = null;
+    renderLobby();
+    try {
+      const track = kind === 'mic' ? await LK.createLocalAudioTrack(audioOpts()) : await LK.createLocalVideoTrack(videoOpts());
+      acquiring[kind] = false;
+      adopt(kind, track);
+    } catch (e) {
+      acquiring[kind] = false;
+      want[kind] = false;
+      lobbyErr[kind] = e;
+    }
+    renderLobby();
+  }
+
+  async function initPreview() {
+    if (!LK) return;
+    const needMic = want.mic && !preview.mic && !acquiring.mic;
+    const needCam = want.cam && !preview.cam && !acquiring.cam;
+    if (needMic && needCam) {
+      // Ask for both at once so the browser shows a single permission prompt.
+      acquiring.mic = acquiring.cam = true;
+      lobbyErr.mic = lobbyErr.cam = null;
+      renderLobby();
+      let tracks = null, err = null;
+      try { tracks = await LK.createLocalTracks({ audio: audioOpts(), video: videoOpts() }); } catch (e) { err = e; }
+      acquiring.mic = acquiring.cam = false;
+      if (tracks) {
+        tracks.forEach((tr) => adopt(tr.kind === 'video' ? 'cam' : 'mic', tr));
+      } else if (err && err.name === 'NotAllowedError') {
+        want.mic = want.cam = false;
+        lobbyErr.mic = lobbyErr.cam = err;
+      } else {
+        // One of the two devices is missing or busy — try each on its own.
+        await acquire('mic');
+        await acquire('cam');
+      }
+    } else {
+      if (needMic) await acquire('mic');
+      if (needCam) await acquire('cam');
+    }
+    renderLobby();
+    refreshDevices();
+  }
+
+  async function toggleLobby(kind) {
+    want[kind] = !want[kind];
+    if (!want[kind]) { releasePreview(kind); renderLobby(); }
+    else { await acquire(kind); refreshDevices(); }
+  }
+
+  /* ─────────────────────────── Devices ─────────────────────────── */
+  function activeDevice(kind) {
+    if (screen === 'room' && room) {
+      try { const id = room.getActiveDevice(kind); if (id) return id; } catch (e) { /* older SDK */ }
+    }
+    const tr = kind === 'audioinput' ? preview.mic : kind === 'videoinput' ? preview.cam : null;
+    if (tr) { const id = tr.mediaStreamTrack.getSettings().deviceId; if (id) return id; }
+    return devices[kind] || 'default';
+  }
+
+  async function refreshDevices() {
+    let list = [];
+    try { list = await navigator.mediaDevices.enumerateDevices(); } catch (e) { /* no media devices API */ }
+    const labels = { audioinput: 'mic', audiooutput: 'speaker', videoinput: 'camera' };
+    document.querySelectorAll('select[data-kind]').forEach((sel) => {
+      const kind = sel.dataset.kind;
+      const items = list.filter((d) => d.kind === kind && d.deviceId !== 'communications');
+      const active = activeDevice(kind);
+      sel.replaceChildren();
+      if (!items.length) { sel.append(new Option(t('defaultDev'), '')); sel.disabled = true; return; }
+      sel.disabled = false;
+      items.forEach((d, i) => sel.append(new Option(d.label || `${t(labels[kind])} ${i + 1}`, d.deviceId)));
+      if (items.some((d) => d.deviceId === active)) sel.value = active;
+    });
+    const canPickOutput = 'setSinkId' in HTMLMediaElement.prototype && list.some((d) => d.kind === 'audiooutput');
+    els.devSpkWrap.hidden = !canPickOutput;
+    els.setSpkRow.hidden = !canPickOutput;
+  }
+
+  async function changeDevice(kind, id) {
+    devices[kind] = id;
+    const k = kind === 'audioinput' ? 'mic' : kind === 'videoinput' ? 'cam' : null;
+    if (screen === 'room' && room) {
+      try { await room.switchActiveDevice(kind, id); } catch (e) { toast(t('deviceErr')); }
+      syncAll();
+    } else if (screen === 'lobby' && k && preview[k]) {
+      releasePreview(k);
+      await acquire(k);
+    }
+    refreshDevices();
+  }
+
+  /* ─────────────────────────── Join / leave ─────────────────────────── */
+  function createRoom() {
+    const r = new LK.Room({
+      adaptiveStream: { pixelDensity: 'screen' },
+      dynacast: true,
+      audioCaptureDefaults: audioOpts(),
+      videoCaptureDefaults: videoOpts(),
+      audioOutput: devices.audiooutput ? { deviceId: devices.audiooutput } : undefined,
+    });
+    const E = LK.RoomEvent;
+    const mine = (fn) => (...args) => { if (room === r) fn(...args); };
+
+    [E.TrackSubscribed, E.TrackUnsubscribed, E.TrackPublished, E.TrackUnpublished, E.TrackMuted, E.TrackUnmuted,
+      E.LocalTrackPublished, E.LocalTrackUnpublished, E.ParticipantNameChanged, E.Reconnected]
+      .filter(Boolean).forEach((ev) => r.on(ev, mine(syncAll)));
+
+    r.on(E.ActiveSpeakersChanged, mine(syncSpeaking));
+
+    r.on(E.ParticipantConnected, mine((p) => {
+      syncAll();
+      toast(t('joined', { name: displayName(p) }));
+      // Late joiners have no way to know about a hand raised before they arrived.
+      if (handRaised) setTimeout(() => { if (room === r && handRaised) sendData(HAND_TOPIC, { raised: true }, [p.identity]).catch(() => {}); }, 1500);
+    }));
+
+    r.on(E.ParticipantDisconnected, mine((p) => {
+      hands.delete(p.identity);
+      syncAll();
+      toast(t('leftRoom', { name: displayName(p) }));
+    }));
+
+    r.on(E.DataReceived, mine((payload, participant, kind, topic) => {
+      if (!participant) return;
+      let msg;
+      try { msg = JSON.parse(new TextDecoder().decode(payload)); } catch (e) { return; }
+      if (!msg || typeof msg !== 'object') return;
+      if (topic === CHAT_TOPIC && typeof msg.message === 'string' && msg.message.trim()) {
+        addChat(participant, msg.message.slice(0, 2000), false);
+      } else if (topic === HAND_TOPIC) {
+        if (msg.raised) { if (!hands.has(participant.identity)) toast(t('handUp', { name: displayName(participant) })); hands.add(participant.identity); }
+        else hands.delete(participant.identity);
+        syncAll();
+      }
+    }));
+
+    r.on(E.Reconnecting, mine(() => { els.banner.textContent = t('reconnecting'); els.banner.hidden = false; }));
+    r.on(E.Reconnected, mine(() => { els.banner.hidden = true; }));
+    r.on(E.AudioPlaybackStatusChanged, mine(() => { els.soundBtn.hidden = r.canPlaybackAudio; }));
+
+    r.on(E.Disconnected, mine((reason) => {
+      if (screen !== 'room') return;             // a failed join is reported by join()
+      const R = LK.DisconnectReason || {};
+      const key = reason === R.CLIENT_INITIATED ? 'left'
+        : reason === R.DUPLICATE_IDENTITY ? 'duplicate'
+        : reason === R.PARTICIPANT_REMOVED ? 'removed'
+        : reason === R.ROOM_DELETED ? 'ended'
+        : 'lost';
+      teardownRoom();
+      els.endedTitle.textContent = t(key);
+      showScreen('ended');
+    }));
+    return r;
+  }
+
+  async function join() {
+    if (joining || !LK) return;
+    if (tokenProblem()) { renderToken(); els.tokenInput.focus(); return; }   // e.g. it expired while waiting in the lobby
+    joining = true;
+    setLobbyError('');
+    renderLobby();
+
+    const r = createRoom();
+    room = r;
+    try {
+      await r.connect(LIVEKIT_URL, token);
+    } catch (e) {
+      if (room === r) room = null;
+      joining = false;
+      setLobbyError(t('joinFailed', { msg: (e && e.message) || String(e) }));
+      renderLobby();
+      return;
+    }
+    joining = false;
+
+    // Hand the lobby tracks over to the meeting instead of re-opening the devices.
+    stopMeter();
+    for (const kind of ['mic', 'cam']) { pending[kind] = preview[kind]; preview[kind] = null; }
+    if (pending.cam) pending.cam.detach(els.previewVideo);
+
+    showScreen('room');
+    const name = r.name || tokenRoom();
+    els.roomName.textContent = name;
+    els.infoRoom.textContent = name;
+    els.infoServer.textContent = LIVEKIT_URL;
+    document.title = name ? `${name} – ${t('brand')}` : t('brand');
+    els.soundBtn.hidden = r.canPlaybackAudio;
+    renderPanel();
+    syncAll();
+    refreshDevices();
+    publishInitial(r);
+  }
+
+  async function publishInitial(r) {
+    busy.mic = busy.cam = true;
+    for (const kind of ['mic', 'cam']) {
+      const track = pending[kind];
+      if (track) {
+        try { await r.localParticipant.publishTrack(track); }
+        catch (e) {
+          track.stop();
+          if (room === r) { want[kind] = false; toast(t(kind === 'mic' ? 'micErr' : 'camErr')); }
+        }
+      }
+      if (room !== r) return;
+      pending[kind] = null;
+      busy[kind] = false;
+      syncAll();
+    }
+  }
+
+  function leave() {
+    if (room) room.disconnect();
+  }
+
+  function teardownRoom() {
+    for (const key of [...tiles.keys()]) removeTile(key);
+    for (const [track, el] of audioEls) { try { track.detach(el); } catch (e) { /* already detached */ } el.remove(); }
+    audioEls.clear();
+    for (const kind of ['mic', 'cam']) { if (pending[kind]) { pending[kind].stop(); pending[kind] = null; } busy[kind] = false; }
+    busy.share = false;
+    hands.clear();
+    handRaised = false;
+    pinned = null;
+    panel = null;
+    unread = 0;
+    chat.group = null; chat.sender = null;
+    els.chatLog.replaceChildren();
+    els.chatInput.value = '';
+    els.chatSend.disabled = true;
+    els.banner.hidden = true;
+    els.soundBtn.hidden = true;
+    closeMenu();
+    if (els.settings.open) els.settings.close();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    document.title = t('brand');
+    room = null;
+  }
+
+  async function backToLobby() {
+    showScreen('lobby');
+    setLobbyError(LK ? '' : t('sdkFailed'));
+    renderToken();
+    await initPreview();
+  }
+
+  /* ─────────────────────────── Tiles ─────────────────────────── */
+  const isMicOn = () => !!room && (room.localParticipant.isMicrophoneEnabled || !!pending.mic);
+  const isCamOn = () => !!room && (room.localParticipant.isCameraEnabled || !!pending.cam);
+  const participants = () => (room ? [room.localParticipant, ...room.remoteParticipants.values()] : []);
+
+  function cameraTrackOf(p) {
+    const pub = p.getTrackPublication(SRC.cam);
+    if (pub) return pub.track && !pub.isMuted && (isLocal(p) || pub.isSubscribed) ? pub.track : null;
+    return isLocal(p) ? pending.cam : null;
+  }
+
+  function screenTrackOf(p) {
+    const pub = p.getTrackPublication(SRC.screen);
+    return pub && pub.track && !pub.isMuted && (isLocal(p) || pub.isSubscribed) ? pub.track : null;
+  }
+
+  function createTile(key, p, kind) {
+    const el = h('div', 'tile ' + kind);
+    const video = document.createElement('video');
+    video.autoplay = true; video.playsInline = true; video.muted = true;
+
+    const center = h('div', 'tile-center');
+    const badge = h('div', 'tile-badge');
+    const bars = h('span', 'bars');
+    bars.append(h('i'), h('i'), h('i'));
+    badge.append(icon('mic_off', true), bars);
+
+    const name = h('div', 'tile-name');
+    const hand = icon('back_hand', true);
+    hand.classList.add('hand-ic');
+    const nameText = h('span', 'tile-name-text');
+    name.append(hand, nameText);
+
+    const actions = h('div', 'tile-actions');
+    const pin = h('button', 'tile-act');
+    pin.type = 'button';
+    pin.append(icon('keep'));
+    pin.addEventListener('click', () => { pinned = pinned === key ? null : key; syncAll(); });
+    actions.append(pin);
+
+    const tile = { key, kind, el, video, p, track: null, nameText, pin, avatar: null, ready: false };
+    if (kind === 'cam') {
+      tile.avatar = h('div', 'avatar');
+      center.append(tile.avatar);
+    } else if (isLocal(p)) {
+      // Showing your own screen back to you would create a hall of mirrors.
+      const card = h('div', 'present-card');
+      const stop = h('button', 'btn-stop', t('stopPresent'));
+      stop.type = 'button';
+      stop.addEventListener('click', toggleShare);
+      card.append(icon('present_to_all'), h('div', 'present-text', t('youPresent')), stop);
+      center.append(card);
+    }
+
+    el.append(video, center, badge, name, actions);
+    els.stage.append(el);
+    tiles.set(key, tile);
+    return tile;
+  }
+
+  function setTileTrack(tile, track) {
+    if (tile.track === track) return;
+    if (tile.track) { try { tile.track.detach(tile.video); } catch (e) { /* track already gone */ } }
+    tile.track = track || null;
+    if (track) track.attach(tile.video); else tile.video.srcObject = null;
+  }
+
+  function removeTile(key) {
+    const tile = tiles.get(key);
+    if (!tile) return;
+    setTileTrack(tile, null);
+    tile.el.remove();
+    tiles.delete(key);
+  }
+
+  function updateTile(tile) {
+    const p = tile.p, local = isLocal(p), name = displayName(p);
+    tile.el.classList.toggle('self', local);
+    if (tile.kind === 'cam') {
+      const track = cameraTrackOf(p);
+      setTileTrack(tile, track);
+      tile.el.classList.toggle('has-video', !!track);
+      tile.el.classList.toggle('mirror', local);
+      tile.el.classList.toggle('mic-off', !(local ? isMicOn() : p.isMicrophoneEnabled));
+      tile.el.classList.toggle('hand', hands.has(p.identity));
+      tile.nameText.textContent = local ? t('you') : name;
+      tile.avatar.textContent = initial(name);
+      tile.avatar.style.background = colorFor(p.identity);
+    } else {
+      const track = local ? null : screenTrackOf(p);
+      setTileTrack(tile, track);
+      tile.el.classList.toggle('has-video', !!track);
+      tile.nameText.textContent = t('presentation', { name: local ? t('you') : name });
+    }
+    const isPinned = pinned === tile.key;
+    tile.pin.firstElementChild.textContent = isPinned ? 'keep_off' : 'keep';
+    tile.pin.title = t(isPinned ? 'unpin' : 'pin');
+    tile.pin.setAttribute('aria-label', tile.pin.title);
+  }
+
+  function syncAudio() {
+    const live = new Set();
+    room.remoteParticipants.forEach((p) => p.trackPublications.forEach((pub) => {
+      if (pub.kind !== 'audio' || !pub.track) return;
+      live.add(pub.track);
+      if (!audioEls.has(pub.track)) {
+        const el = pub.track.attach();
+        els.audioSink.append(el);
+        audioEls.set(pub.track, el);
+      }
+    }));
+    for (const [track, el] of audioEls) {
+      if (live.has(track)) continue;
+      try { track.detach(el); } catch (e) { /* already detached */ }
+      el.remove();
+      audioEls.delete(track);
+    }
+  }
+
+  function syncSpeaking() {
+    for (const tile of tiles.values()) {
+      if (tile.kind !== 'cam') continue;
+      const p = tile.p;
+      tile.el.classList.toggle('speaking', !!p.isSpeaking && (isLocal(p) ? isMicOn() : p.isMicrophoneEnabled));
+    }
+  }
+
+  // Rebuilds the whole view from the room state. Cheap, and it means no event can leave the UI stale.
+  function syncAll() {
+    if (!room || screen !== 'room') return;
+    const seen = new Set();
+    for (const p of participants()) {
+      const camKey = 'cam:' + p.identity;
+      seen.add(camKey);
+      const tile = tiles.get(camKey) || createTile(camKey, p, 'cam');
+      tile.p = p;
+      if (screenTrackOf(p)) {
+        const key = 'screen:' + p.identity;
+        seen.add(key);
+        (tiles.get(key) || createTile(key, p, 'screen')).p = p;
+      }
+    }
+    for (const key of [...tiles.keys()]) if (!seen.has(key)) removeTile(key);
+    if (pinned && !tiles.has(pinned)) pinned = null;
+    tiles.forEach(updateTile);
+    els.stage.classList.toggle('solo', tiles.size < 2);
+    syncAudio();
+    syncSpeaking();
+    layout();
+    renderBar();
+    renderPeople();
+  }
+
+  /* ─────────────────────────── Layout ─────────────────────────── */
+  function layout() {
+    if (screen !== 'room') return;
+    const W = els.stage.clientWidth, H = els.stage.clientHeight;
+    if (W < 20 || H < 20) return;
+    const GAP = 12, RATIO = 16 / 9;
+
+    const all = [...tiles.values()];
+    const ordered = [...all.filter((x) => !isLocal(x.p)), ...all.filter((x) => isLocal(x.p))];   // self last
+    if (!ordered.length) return;
+    const focus = (pinned && tiles.get(pinned)) || ordered.find((x) => x.kind === 'screen') || null;
+    const rects = [];
+    const put = (tile, x, y, w, hgt, floating) => rects.push([tile, x, y, w, hgt, !!floating]);
+
+    if (focus) {
+      // Spotlight: one big tile plus a filmstrip.
+      const rest = ordered.filter((x) => x !== focus);
+      const n = rest.length;
+      if (!n) {
+        put(focus, 0, 0, W, H);
+      } else if (W >= 720 && W > H) {
+        const sw = Math.min(280, Math.max(160, W * 0.2));
+        const th = Math.min(sw / RATIO, (H - GAP * (n - 1)) / n);
+        let y = (H - (n * th + (n - 1) * GAP)) / 2;
+        put(focus, 0, 0, W - sw - GAP, H);
+        for (const x of rest) { put(x, W - sw, y, sw, th); y += th + GAP; }
+      } else {
+        const sh = Math.min(150, Math.max(84, H * 0.2));
+        const tw = Math.min(sh * RATIO, (W - GAP * (n - 1)) / n);
+        let x0 = (W - (n * tw + (n - 1) * GAP)) / 2;
+        put(focus, 0, 0, W, H - sh - GAP);
+        for (const x of rest) { put(x, x0, H - sh, tw, sh); x0 += tw + GAP; }
+      }
+    } else if (ordered.length === 1) {
+      put(ordered[0], 0, 0, W, H);
+    } else if (ordered.length === 2) {
+      // One-to-one: the other person fills the stage, you float in the corner.
+      const fw = Math.min(260, Math.max(120, W * 0.22)), fh = fw / RATIO;
+      put(ordered[0], 0, 0, W, H);
+      put(ordered[1], W - fw - 16, H - fh - 16, fw, fh, true);
+    } else {
+      // Grid: pick the column count that gives the largest 16:9 tiles.
+      const n = ordered.length;
+      let best = null;
+      for (let cols = 1; cols <= n; cols++) {
+        const rows = Math.ceil(n / cols);
+        let w = (W - GAP * (cols - 1)) / cols, hgt = w / RATIO;
+        const maxH = (H - GAP * (rows - 1)) / rows;
+        if (hgt > maxH) { hgt = maxH; w = hgt * RATIO; }
+        if (!best || w > best.w + 0.5) best = { cols, rows, w, hgt };
+      }
+      const { cols, rows, w, hgt } = best;
+      const gridH = rows * hgt + (rows - 1) * GAP;
+      ordered.forEach((x, i) => {
+        const row = Math.floor(i / cols), col = i % cols;
+        const inRow = row === rows - 1 ? n - cols * (rows - 1) : cols;
+        const rowW = inRow * w + (inRow - 1) * GAP;
+        put(x, (W - rowW) / 2 + col * (w + GAP), (H - gridH) / 2 + row * (hgt + GAP), w, hgt);
+      });
+    }
+
+    for (const [tile, x, y, w, hgt, floating] of rects) {
+      const left = rtl ? W - x - w : x;
+      const s = tile.el.style;
+      s.width = Math.round(w) + 'px';
+      s.height = Math.round(hgt) + 'px';
+      s.transform = `translate(${Math.round(left)}px, ${Math.round(y)}px)`;
+      tile.el.classList.toggle('floating', floating);
+      if (!tile.ready) {
+        tile.ready = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => tile.el.classList.add('ready')));
+      }
+    }
+  }
+
+  /* ─────────────────────────── Controls ─────────────────────────── */
+  function renderBar() {
+    if (!room) return;
+    const lp = room.localParticipant;
+    setToggle(els.btnMic, 'mic', isMicOn());
+    setToggle(els.btnCam, 'cam', isCamOn());
+    const sharing = lp.isScreenShareEnabled;
+    els.btnShare.classList.toggle('on', sharing);
+    els.btnShare.firstElementChild.textContent = sharing ? 'cancel_presentation' : 'present_to_all';
+    setTip(els.btnShare, sharing ? 'stopPresent' : 'present');
+    els.btnHand.classList.toggle('on', handRaised);
+    els.btnHand.firstElementChild.classList.toggle('fill', handRaised);
+    setTip(els.btnHand, handRaised ? 'lowerHand' : 'raiseHand');
+    document.querySelectorAll('.side-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.panel === panel);
+      b.setAttribute('aria-pressed', String(b.dataset.panel === panel));
+    });
+    els.peopleCount.textContent = 1 + room.remoteParticipants.size;
+    els.chatDot.hidden = !unread;
+  }
+
+  async function toggleDevice(kind) {
+    const r = room;
+    if (!r || busy[kind]) return;
+    busy[kind] = true;
+    const lp = r.localParticipant;
+    const next = kind === 'mic' ? !lp.isMicrophoneEnabled : !lp.isCameraEnabled;
+    try {
+      if (kind === 'mic') await lp.setMicrophoneEnabled(next); else await lp.setCameraEnabled(next);
+      want[kind] = next;
+    } catch (e) {
+      want[kind] = false;
+      if (room === r) toast(t(kind === 'mic' ? 'micErr' : 'camErr'));
+    }
+    busy[kind] = false;
+    if (room === r) { syncAll(); refreshDevices(); }
+  }
+
+  async function toggleShare() {
+    const r = room;
+    if (!r || busy.share) return;
+    busy.share = true;
+    const lp = r.localParticipant;
+    try {
+      await lp.setScreenShareEnabled(!lp.isScreenShareEnabled, { audio: true });
+    } catch (e) {
+      // Closing the browser's picker is not an error worth reporting.
+      if (room === r && e && e.name !== 'NotAllowedError' && e.name !== 'AbortError') toast(t('shareErr'));
+    }
+    busy.share = false;
+    if (room === r) syncAll();
+  }
+
+  function sendData(topic, obj, to) {
+    if (!room) return Promise.reject(new Error('not connected'));
+    const opts = { reliable: true, topic };
+    if (to) opts.destinationIdentities = to;
+    return room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(obj)), opts);
+  }
+
+  function toggleHand() {
+    if (!room) return;
+    handRaised = !handRaised;
+    const me = room.localParticipant.identity;
+    if (handRaised) hands.add(me); else hands.delete(me);
+    sendData(HAND_TOPIC, { raised: handRaised }).catch(() => {});
+    syncAll();
+  }
+
+  function closeMenu() {
+    els.menu.hidden = true;
+    els.menuAnchor.classList.remove('open');
+    els.btnMore.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleMenu() {
+    const open = els.menu.hidden;
+    els.menu.hidden = !open;
+    els.menuAnchor.classList.toggle('open', open);
+    els.btnMore.setAttribute('aria-expanded', String(open));
+    els.miFullText.textContent = t(document.fullscreenElement ? 'exitFullscreen' : 'fullscreen');
+    els.miFull.firstElementChild.textContent = document.fullscreenElement ? 'fullscreen_exit' : 'fullscreen';
+  }
+
+  /* ─────────────────────────── Side panel ─────────────────────────── */
+  function renderPanel() {
+    els.panel.hidden = !panel;
+    els.viewPeople.hidden = panel !== 'people';
+    els.viewChat.hidden = panel !== 'chat';
+    els.viewInfo.hidden = panel !== 'info';
+    els.panelTitle.textContent = panel ? t({ people: 'people', chat: 'chatTitle', info: 'details' }[panel]) : '';
+    if (panel === 'chat') {
+      unread = 0;
+      els.chatLog.scrollTop = els.chatLog.scrollHeight;
+      els.chatInput.focus({ preventScroll: true });
+    }
+    renderBar();
+    renderPeople();
+    layout();
+  }
+
+  function renderPeople() {
+    if (!room || panel !== 'people') return;
+    els.peopleList.replaceChildren(...participants().map((p) => {
+      const local = isLocal(p), name = displayName(p);
+      const row = h('div', 'person');
+      const av = h('div', 'avatar-sm', initial(name));
+      av.style.background = colorFor(p.identity);
+      const icons = h('div', 'person-icons');
+      if (hands.has(p.identity)) icons.append(icon('back_hand', true));
+      icons.append(icon((local ? isMicOn() : p.isMicrophoneEnabled) ? 'mic' : 'mic_off'));
+      row.append(av, h('div', 'person-name', local ? t('youSuffix', { name }) : name), icons);
+      return row;
+    }));
+  }
+
+  function addChat(sender, text, mine) {
+    const now = Date.now();
+    if (!chat.group || chat.sender !== sender.identity || now - chat.time > 5 * 60 * 1000) {
+      const group = h('div', 'msg');
+      const head = h('div', 'msg-head');
+      head.append(h('span', 'msg-name', mine ? t('you') : displayName(sender)), h('span', 'msg-time', fmtTime(now)));
+      group.append(head);
+      els.chatLog.append(group);
+      chat.group = group;
+      chat.sender = sender.identity;
+    }
+    chat.time = now;
+    chat.group.append(h('div', 'msg-text', text));
+    els.chatLog.scrollTop = els.chatLog.scrollHeight;
+    if (!mine && panel !== 'chat') {
+      unread++;
+      toast(`${displayName(sender)}: ${text.length > 90 ? text.slice(0, 90) + '…' : text}`);
+      renderBar();
+    }
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall through */ }
+    const ta = h('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  /* ─────────────────────────── Wiring ─────────────────────────── */
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-tip]').forEach((el) => setTip(el, el.dataset.i18nTip));
+  document.querySelectorAll('[data-i18n-label]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nLabel)));
+  els.chatInput.placeholder = t('chatPh');
+  document.title = t('brand');
+
+  els.lobbyMic.addEventListener('click', () => toggleLobby('mic'));
+  els.lobbyCam.addEventListener('click', () => toggleLobby('cam'));
+  els.tokenInput.addEventListener('input', () => { setLobbyError(LK ? '' : t('sdkFailed')); setToken(els.tokenInput.value); });
+  els.tokenForm.addEventListener('submit', (e) => { e.preventDefault(); join(); });
+
+  els.btnMic.addEventListener('click', () => toggleDevice('mic'));
+  els.btnCam.addEventListener('click', () => toggleDevice('cam'));
+  els.btnShare.addEventListener('click', toggleShare);
+  els.btnHand.addEventListener('click', toggleHand);
+  els.btnLeave.addEventListener('click', leave);
+  els.btnMore.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+  els.menu.addEventListener('click', (e) => e.stopPropagation());
+  document.addEventListener('click', closeMenu);
+
+  els.miFull.addEventListener('click', () => {
+    closeMenu();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  });
+  els.miSettings.addEventListener('click', () => { closeMenu(); refreshDevices(); els.settings.showModal(); });
+  els.settingsClose.addEventListener('click', () => els.settings.close());
+  els.settingsDone.addEventListener('click', () => els.settings.close());
+  els.settings.addEventListener('click', (e) => { if (e.target === els.settings) els.settings.close(); });
+
+  document.querySelectorAll('.side-btn').forEach((b) => b.addEventListener('click', () => {
+    panel = panel === b.dataset.panel ? null : b.dataset.panel;
+    renderPanel();
+  }));
+  els.panelClose.addEventListener('click', () => { panel = null; renderPanel(); });
+
+  els.chatInput.addEventListener('input', () => { els.chatSend.disabled = !els.chatInput.value.trim(); });
+  els.chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = els.chatInput.value.trim();
+    if (!text || !room) return;
+    els.chatInput.value = '';
+    els.chatSend.disabled = true;
+    addChat(room.localParticipant, text, true);
+    try { await sendData(CHAT_TOPIC, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, timestamp: Date.now(), message: text }); }
+    catch (err) { toast(t('sendErr')); }
+  });
+
+  els.copyInfo.addEventListener('click', async () => {
+    const ok = await copyText(`${els.infoRoom.textContent}\n${els.infoServer.textContent}`);
+    if (ok) toast(t('copied'));
+  });
+
+  els.soundBtn.addEventListener('click', () => { if (room) room.startAudio().catch(() => {}); });
+  els.rejoinBtn.addEventListener('click', () => backToLobby().then(join));
+  els.homeBtn.addEventListener('click', backToLobby);
+
+  document.querySelectorAll('select[data-kind]').forEach((sel) => {
+    sel.addEventListener('change', () => changeDevice(sel.dataset.kind, sel.value));
+  });
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+    navigator.mediaDevices.addEventListener('devicechange', refreshDevices);
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) els.btnShare.hidden = true;
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu();
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+    const kind = e.code === 'KeyD' ? 'mic' : e.code === 'KeyE' ? 'cam' : null;
+    if (!kind || screen === 'ended') return;
+    e.preventDefault();
+    if (screen === 'room') toggleDevice(kind); else toggleLobby(kind);
+  });
+
+  // Animate layout changes, but not while the window itself is being dragged to a new size.
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    els.stage.classList.add('resizing');
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => els.stage.classList.remove('resizing'), 200);
+  });
+  new ResizeObserver(layout).observe(els.stage);
+
+  function tickClock() {
+    const now = new Date();
+    els.clock.textContent = fmtTime(now);
+    els.lobbyClock.textContent = `${fmtTime(now)} • ${new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric' }).format(now)}`;
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ─────────────────────────── Start ─────────────────────────── */
+  els.tokenInput.value = qs.get('token') || CONFIG.token || '';
+  setToken(els.tokenInput.value);
+  setLobbyError(LK ? '' : t('sdkFailed'));
+  if (!token) els.tokenInput.focus({ preventScroll: true });
+  refreshDevices();
+  initPreview();
+})();
+</script>
 </body>
 </html>

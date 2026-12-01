@@ -95,7 +95,7 @@
   }
   .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; color: #5f6368; }
   .brand-mark {
-    width: 36px; height: 36px; border-radius: 10px; background: var(--blue-strong); color: #fff;
+    width: 36px; height: 36px; border-radius: 50%; background: #188038; color: #fff;
     display: grid; place-items: center;
   }
   .lobby-clock { font-size: 18px; color: #5f6368; }
@@ -269,6 +269,91 @@
     .present-card .btn-stop { display: none; }
   }
 
+  /* Whiteboard */
+  .tile.wb { background: #e8eaed; color: #202124; }
+  .tile.wb::after { display: none; }
+  .wb-area {
+    position: absolute; inset-block: 52px 8px; inset-inline: 64px 8px;
+    display: grid; place-items: center; container-type: size;
+  }
+  .wb-surface {
+    position: relative; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; overflow: hidden;
+    background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(60, 64, 67, .3);
+  }
+  .wb-surface canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .wb-over { touch-action: none; }
+  .wb-text {
+    position: absolute; height: 1.2em; padding: 0; margin: 0; border: 0;
+    outline: 1px dashed var(--blue-strong); outline-offset: 2px; background: rgba(255, 255, 255, .85);
+    font-family: Roboto, "Segoe UI", Tahoma, Arial, sans-serif; line-height: 1.2;
+  }
+  .wb-head {
+    position: absolute; top: 8px; inset-inline: 8px; height: 36px;
+    display: flex; align-items: center; gap: 8px; pointer-events: none;
+  }
+  .wb-head > * { pointer-events: auto; }
+  .wb-chip {
+    display: flex; align-items: center; gap: 6px; height: 32px; min-width: 0; padding-inline: 8px 12px;
+    border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(60, 64, 67, .3);
+    font-size: 13px; font-weight: 500; white-space: nowrap;
+  }
+  .wb-chip .ms { font-size: 18px; color: var(--blue-strong); }
+  .wb-chip span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .wb-note { background: #fce8e6; color: #a50e0e; }
+  .wb-note .ms { color: inherit; }
+  .wb-gap { flex: 1; }
+  .wb-btn {
+    width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #444746;
+  }
+  .wb-btn .ms { font-size: 20px; }
+  .wb-btn:hover { background: rgba(60, 64, 67, .1); }
+  .wb-btn.active { background: #d2e3fc; color: #174ea6; }
+  .wb-btn.danger { background: #fce8e6; color: #c5221f; }
+  .wb-btn:disabled { opacity: .38; background: none; }
+  .wb-head .wb-btn { background: #fff; box-shadow: 0 1px 2px rgba(60, 64, 67, .3); }
+  .wb-head .wb-btn:hover { background: #f1f3f4; }
+  .wb-head .wb-btn.active { background: #d2e3fc; }
+  .wb-tools {
+    position: absolute; inset-block: 52px 8px; inset-inline-start: 8px; width: 48px;
+    display: flex; align-items: center; justify-content: center; pointer-events: none;
+  }
+  .wb-box {
+    pointer-events: auto; max-height: 100%; overflow-y: auto; scrollbar-width: none;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px;
+    border-radius: 24px; background: #fff; box-shadow: 0 1px 3px rgba(60, 64, 67, .3);
+  }
+  .wb-box::-webkit-scrollbar { display: none; }
+  .wb-sep { width: 24px; height: 1px; margin: 4px 0; flex: none; background: #dadce0; }
+  .wb-swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #747775; }
+  .wb-pop {
+    position: absolute; inset-inline-start: 64px; top: 50%; transform: translateY(-50%); z-index: 4;
+    display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: #fff;
+    box-shadow: 0 4px 12px rgba(60, 64, 67, .35);
+  }
+  .wb-row { display: grid; grid-template-columns: repeat(4, 28px); gap: 8px; justify-content: center; }
+  .wb-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; }
+  .wb-dot.active { box-shadow: 0 0 0 2px var(--blue-strong); }
+  .wb-size { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+  .wb-size i { border-radius: 50%; background: #202124; }
+  .wb-size:hover { background: rgba(60, 64, 67, .1); }
+  .wb-size.active { background: #d2e3fc; }
+  .tile.wb .tile-name { display: none; }
+  /* the board when it sits in the filmstrip: just the picture, click to bring it back */
+  .tile.wb.mini .wb-head, .tile.wb.mini .wb-tools, .tile.wb.mini .wb-pop { display: none; }
+  .tile.wb.mini .wb-area { inset: 6px; }
+  .tile.wb.mini .wb-over { cursor: pointer !important; }
+  .tile.wb.mini .tile-name {
+    display: flex; padding: 2px 8px; border-radius: 10px; background: rgba(255, 255, 255, .92);
+    color: #202124; text-shadow: none; pointer-events: none;
+  }
+  @container (max-width: 640px) {
+    .wb-area { inset-block: 52px 64px; inset-inline: 8px; }
+    .wb-tools { inset-block: auto 8px; inset-inline: 8px; width: auto; height: 48px; }
+    .wb-box { flex-direction: row; max-width: 100%; max-height: none; overflow: auto hidden; }
+    .wb-sep { width: 1px; height: 24px; margin: 0 4px; }
+    .wb-pop { inset-inline-start: auto; left: 50%; top: auto; bottom: 64px; transform: translateX(-50%); }
+  }
+
   /* Side panel */
   #panel {
     width: 360px; flex: none; display: flex; flex-direction: column; overflow: hidden;
@@ -343,6 +428,7 @@
   .ctl.off:hover { background: var(--red-hover); }
   .ctl.on { background: var(--blue); color: #202124; }
   .ctl.on:hover { background: #a1c3fa; }
+  .ctl:disabled { opacity: .5; }
   .ctl.leave { width: 64px; border-radius: 24px; background: var(--red); }
   .ctl.leave:hover { background: var(--red-hover); }
   .side-btn { width: 48px; height: 48px; border-radius: 50%; color: #fff; display: grid; place-items: center; }
@@ -424,10 +510,10 @@
   @media (max-width: 560px) {
     :root { --bar-h: 68px; }
     .room-body { padding: 8px 8px 0; }
-    .bar { padding: 0 8px; gap: 4px; }
-    .bar-center { gap: 6px; }
-    .ctl, .side-btn { width: 40px; height: 40px; }
-    .ctl.leave { width: 52px; }
+    .bar { padding: 0 8px; gap: 4px; overflow-x: auto; }
+    .bar-center { gap: 4px; }
+    .ctl, .side-btn { width: 38px; height: 38px; flex: none; }
+    .ctl.leave { width: 50px; }
     #btnInfo { display: none; }
     .lobby-main { padding: 8px 16px 32px; gap: 24px; }
     .join-col h1, .ended-box h1 { font-size: 28px; line-height: 36px; }
@@ -442,7 +528,7 @@
 <section id="lobby" class="screen">
   <header class="lobby-head">
     <div class="brand">
-      <span class="brand-mark"><span class="ms fill">videocam</span></span>
+      <span class="brand-mark"><span class="ms">sensors</span></span>
       <span data-i18n="brand">Live Room</span>
     </div>
     <div class="lobby-clock" id="lobbyClock"></div>
@@ -536,6 +622,7 @@
       <button class="ctl" id="btnMic" type="button"><span class="ms">mic</span></button>
       <button class="ctl" id="btnCam" type="button"><span class="ms">videocam</span></button>
       <button class="ctl" id="btnShare" type="button"><span class="ms">present_to_all</span></button>
+      <button class="ctl" id="btnBoard" type="button"><span class="ms">draw</span></button>
       <button class="ctl" id="btnHand" type="button"><span class="ms">back_hand</span></button>
       <div class="menu-anchor" id="menuAnchor">
         <button class="ctl" id="btnMore" type="button" data-i18n-tip="more" aria-haspopup="menu"><span class="ms">more_vert</span></button>
@@ -682,6 +769,31 @@
       shareErr: "Couldn't share your screen",
       deviceErr: "Couldn't switch device",
       sendErr: "Message couldn't be sent",
+      board: 'Whiteboard',
+      boardOpen: 'Open whiteboard',
+      boardClose: 'Close whiteboard',
+      boardBy: 'Whiteboard · {name}',
+      boardOpened: '{name} opened the whiteboard',
+      boardClosed: '{name} closed the whiteboard',
+      boardCleared: '{name} cleared the whiteboard',
+      boardOnlyOwner: 'Only {name} can close the whiteboard',
+      boardLocked: 'Only {name} can draw',
+      lockOn: 'Let only me draw',
+      lockOff: 'Let everyone draw',
+      tPen: 'Pen',
+      tLine: 'Line',
+      tArrow: 'Arrow',
+      tRect: 'Rectangle',
+      tEll: 'Ellipse',
+      tText: 'Text',
+      tEraser: 'Eraser',
+      colorSize: 'Color and thickness',
+      undo: 'Undo (ctrl + z)',
+      redo: 'Redo (ctrl + y)',
+      clearBoard: 'Clear whiteboard',
+      clearConfirm: 'Click again to clear the whiteboard for everyone',
+      saveBoard: 'Download as image',
+      textPh: 'Type, then press Enter',
     },
     ar: {
       brand: 'Live Room',
@@ -751,6 +863,31 @@
       shareErr: 'تعذّرت مشاركة الشاشة',
       deviceErr: 'تعذّر تبديل الجهاز',
       sendErr: 'تعذّر إرسال الرسالة',
+      board: 'السبورة',
+      boardOpen: 'فتح السبورة',
+      boardClose: 'إغلاق السبورة',
+      boardBy: 'السبورة · {name}',
+      boardOpened: 'فتح {name} السبورة',
+      boardClosed: 'أغلق {name} السبورة',
+      boardCleared: 'مسح {name} السبورة',
+      boardOnlyOwner: 'يمكن لـ {name} فقط إغلاق السبورة',
+      boardLocked: 'الرسم متاح لـ {name} فقط',
+      lockOn: 'السماح لي فقط بالرسم',
+      lockOff: 'السماح للجميع بالرسم',
+      tPen: 'قلم',
+      tLine: 'خط',
+      tArrow: 'سهم',
+      tRect: 'مستطيل',
+      tEll: 'دائرة',
+      tText: 'نص',
+      tEraser: 'ممحاة',
+      colorSize: 'اللون والسُّمك',
+      undo: 'تراجع (ctrl + z)',
+      redo: 'إعادة (ctrl + y)',
+      clearBoard: 'مسح السبورة',
+      clearConfirm: 'انقر مرة أخرى لمسح السبورة عند الجميع',
+      saveBoard: 'تنزيل كصورة',
+      textPh: 'اكتب ثم اضغط Enter',
     },
   };
   const lang = (qs.get('lang') || navigator.language || 'en').toLowerCase().startsWith('ar') ? 'ar' : 'en';
@@ -826,6 +963,31 @@
 
   const CHAT_TOPIC = 'lk-chat-topic';
   const HAND_TOPIC = 'hand';
+
+  // Whiteboard. Everyone draws in the same 1600×900 space, so the picture is identical on every screen size.
+  const WB_TOPIC = 'wb';
+  const BW = 1600, BH = 900;
+  const WB_COLORS = ['#202124', '#d93025', '#1a73e8', '#188038', '#f9ab00', '#e8710a', '#9334e6', '#e52592'];
+  const WB_SIZES = [3, 7, 14];
+  const WB_KINDS = ['pen', 'line', 'arrow', 'rect', 'ell', 'text'];
+  const WB_TOOLS = [['pen', 'edit', 'tPen'], ['line', 'horizontal_rule', 'tLine'], ['arrow', 'north_east', 'tArrow'],
+    ['rect', 'rectangle', 'tRect'], ['ell', 'circle', 'tEll'], ['text', 'title', 'tText'], ['eraser', 'ink_eraser', 'tEraser']];
+  const WB_FONT = 'Roboto, "Segoe UI", Tahoma, Arial, sans-serif';
+  const MAX_SHAPES = 4000, MAX_PTS = 600, SPLIT_PTS = 300;
+  const ERASER_CURSOR = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='9' fill='white' fill-opacity='.7' stroke='%23202124' stroke-width='1.5'/%3E%3C/svg%3E") 12 12, cell`;
+  const wb = {
+    open: false, owner: '', locked: false,       // shown to everyone; only the person who opened it can close or lock it
+    shapes: [], byId: new Map(),                 // the finished drawing, in paint order
+    live: new Map(),                             // id -> { s, from }: strokes still being drawn, mine and other people's
+    mine: [], redo: [],                          // my undo stack (shape ids) and redo stack (shapes)
+    tool: 'pen', color: WB_COLORS[0], size: WB_SIZES[1],
+    cur: null, pointer: null, erasing: false, erasePt: null, out: [], moved: false, flushTimer: 0,
+    textAt: null, textArmed: null,
+    // catching up with a board that existed before I joined
+    synced: true, fresh: new Set(), tombs: new Set(), incoming: [], stateFrom: '', cleared: false, metaTouched: false, syncTimer: 0,
+    uid: Math.random().toString(36).slice(2, 8), seq: 0,
+    ui: null, paintQueued: false,
+  };
   const SRC = LK ? { mic: LK.Track.Source.Microphone, cam: LK.Track.Source.Camera, screen: LK.Track.Source.ScreenShare } : {};
   const isLocal = (p) => !!LK && p instanceof LK.LocalParticipant;
   const displayName = (p) => p.name || p.identity || '?';
@@ -1074,6 +1236,7 @@
 
     r.on(E.ParticipantDisconnected, mine((p) => {
       hands.delete(p.identity);
+      boardParticipantLeft(p.identity);
       syncAll();
       toast(t('leftRoom', { name: displayName(p) }));
     }));
@@ -1089,11 +1252,13 @@
         if (msg.raised) { if (!hands.has(participant.identity)) toast(t('handUp', { name: displayName(participant) })); hands.add(participant.identity); }
         else hands.delete(participant.identity);
         syncAll();
+      } else if (topic === WB_TOPIC) {
+        onBoardMsg(participant, msg);
       }
     }));
 
     r.on(E.Reconnecting, mine(() => { els.banner.textContent = t('reconnecting'); els.banner.hidden = false; }));
-    r.on(E.Reconnected, mine(() => { els.banner.hidden = true; }));
+    r.on(E.Reconnected, mine(() => { els.banner.hidden = true; startBoardSync(); }));   // drawing done meanwhile was missed
     r.on(E.AudioPlaybackStatusChanged, mine(() => { els.soundBtn.hidden = r.canPlaybackAudio; }));
 
     r.on(E.Disconnected, mine((reason) => {
@@ -1146,6 +1311,7 @@
     renderPanel();
     syncAll();
     refreshDevices();
+    startBoardSync();
     publishInitial(r);
   }
 
@@ -1173,6 +1339,7 @@
 
   function teardownRoom() {
     for (const key of [...tiles.keys()]) removeTile(key);
+    resetBoard();
     for (const [track, el] of audioEls) { try { track.detach(el); } catch (e) { /* already detached */ } el.remove(); }
     audioEls.clear();
     for (const kind of ['mic', 'cam']) { if (pending[kind]) { pending[kind].stop(); pending[kind] = null; } busy[kind] = false; }
@@ -1188,6 +1355,7 @@
     els.chatSend.disabled = true;
     els.banner.hidden = true;
     els.soundBtn.hidden = true;
+    els.toasts.replaceChildren();
     closeMenu();
     if (els.settings.open) els.settings.close();
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -1272,12 +1440,13 @@
   function removeTile(key) {
     const tile = tiles.get(key);
     if (!tile) return;
-    setTileTrack(tile, null);
+    if (tile.kind === 'wb') { cancelStroke(); cancelText(); } else setTileTrack(tile, null);
     tile.el.remove();
     tiles.delete(key);
   }
 
   function updateTile(tile) {
+    if (tile.kind === 'wb') { renderBoardUI(); return; }
     const p = tile.p, local = isLocal(p), name = displayName(p);
     tile.el.classList.toggle('self', local);
     if (tile.kind === 'cam') {
@@ -1344,6 +1513,10 @@
         (tiles.get(key) || createTile(key, p, 'screen')).p = p;
       }
     }
+    if (wb.open) {
+      seen.add('wb');
+      if (!tiles.has('wb')) mountBoard();
+    }
     for (const key of [...tiles.keys()]) if (!seen.has(key)) removeTile(key);
     if (pinned && !tiles.has(pinned)) pinned = null;
     tiles.forEach(updateTile);
@@ -1363,11 +1536,13 @@
     const GAP = 12, RATIO = 16 / 9;
 
     const all = [...tiles.values()];
-    const ordered = [...all.filter((x) => !isLocal(x.p)), ...all.filter((x) => isLocal(x.p))];   // self last
+    const self = (x) => !!x.p && isLocal(x.p);
+    // whiteboard first, then the others, yourself last
+    const ordered = [...all.filter((x) => x.kind === 'wb'), ...all.filter((x) => x.kind !== 'wb' && !self(x)), ...all.filter(self)];
     if (!ordered.length) return;
-    const focus = (pinned && tiles.get(pinned)) || ordered.find((x) => x.kind === 'screen') || null;
+    const focus = (pinned && tiles.get(pinned)) || ordered.find((x) => x.kind === 'wb') || ordered.find((x) => x.kind === 'screen') || null;
     const rects = [];
-    const put = (tile, x, y, w, hgt, floating) => rects.push([tile, x, y, w, hgt, !!floating]);
+    const put = (tile, x, y, w, hgt, floating, mini) => rects.push([tile, x, y, w, hgt, !!floating, !!mini]);
 
     if (focus) {
       // Spotlight: one big tile plus a filmstrip.
@@ -1380,13 +1555,13 @@
         const th = Math.min(sw / RATIO, (H - GAP * (n - 1)) / n);
         let y = (H - (n * th + (n - 1) * GAP)) / 2;
         put(focus, 0, 0, W - sw - GAP, H);
-        for (const x of rest) { put(x, W - sw, y, sw, th); y += th + GAP; }
+        for (const x of rest) { put(x, W - sw, y, sw, th, false, true); y += th + GAP; }
       } else {
         const sh = Math.min(150, Math.max(84, H * 0.2));
         const tw = Math.min(sh * RATIO, (W - GAP * (n - 1)) / n);
         let x0 = (W - (n * tw + (n - 1) * GAP)) / 2;
         put(focus, 0, 0, W, H - sh - GAP);
-        for (const x of rest) { put(x, x0, H - sh, tw, sh); x0 += tw + GAP; }
+        for (const x of rest) { put(x, x0, H - sh, tw, sh, false, true); x0 += tw + GAP; }
       }
     } else if (ordered.length === 1) {
       put(ordered[0], 0, 0, W, H);
@@ -1416,13 +1591,14 @@
       });
     }
 
-    for (const [tile, x, y, w, hgt, floating] of rects) {
+    for (const [tile, x, y, w, hgt, floating, mini] of rects) {
       const left = rtl ? W - x - w : x;
       const s = tile.el.style;
       s.width = Math.round(w) + 'px';
       s.height = Math.round(hgt) + 'px';
       s.transform = `translate(${Math.round(left)}px, ${Math.round(y)}px)`;
       tile.el.classList.toggle('floating', floating);
+      tile.el.classList.toggle('mini', mini);
       if (!tile.ready) {
         tile.ready = true;
         requestAnimationFrame(() => requestAnimationFrame(() => tile.el.classList.add('ready')));
@@ -1440,6 +1616,11 @@
     els.btnShare.classList.toggle('on', sharing);
     els.btnShare.firstElementChild.textContent = sharing ? 'cancel_presentation' : 'present_to_all';
     setTip(els.btnShare, sharing ? 'stopPresent' : 'present');
+    els.btnBoard.classList.toggle('on', wb.open);
+    els.btnBoard.disabled = !wb.open && !wb.synced;          // still fetching the board from the others
+    const boardTip = !wb.open ? t('boardOpen') : wb.owner === lp.identity ? t('boardClose') : t('boardBy', { name: nameOf(wb.owner) });
+    els.btnBoard.dataset.tip = boardTip;
+    els.btnBoard.setAttribute('aria-label', boardTip);
     els.btnHand.classList.toggle('on', handRaised);
     els.btnHand.firstElementChild.classList.toggle('fill', handRaised);
     setTip(els.btnHand, handRaised ? 'lowerHand' : 'raiseHand');
@@ -1580,6 +1761,799 @@
     return ok;
   }
 
+  /* ─────────────────────────── Whiteboard ───────────────────────────
+     Every client keeps its own copy of the drawing and they stay in step through the LiveKit data channel:
+       a = add a finished shape    d = delete shapes    c = clear
+       s / m / x = start, extend, cancel the preview of a stroke that is still being drawn
+       open / close / lock = board state; whoever opens the board owns it, and only they can close it
+                             or restrict drawing to themselves
+       hello / state = someone who joined late asks a participant already here for the picture */
+  const myId = () => (room ? room.localParticipant.identity : '');
+  const canDraw = (identity) => wb.open && (!wb.locked || identity === wb.owner);
+  const iCanDraw = () => canDraw(myId());
+  const nameOf = (identity) => {
+    if (identity === myId()) return t('you');
+    const p = room && room.remoteParticipants.get(identity);
+    return p ? displayName(p) : identity;
+  };
+  const wbSend = (obj, to) => sendData(WB_TOPIC, obj, to).catch(() => {});
+  const newShapeId = () => `${wb.uid}-${++wb.seq}`;
+  const fontPx = (s) => 16 + s.w * 4;
+  // Direction of a piece of text from its first letter; text without letters follows the page.
+  const textDir = (v) => { const m = String(v).match(/[A-Za-z֐-ࣿיִ-﷿ﹰ-ﻼ]/); return m ? m[0] > '֏' : rtl; };
+
+  /* ── geometry ── */
+  function segDist(x, y, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1, len = dx * dx + dy * dy;
+    const k = len ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len)) : 0;
+    return Math.hypot(x - (x1 + k * dx), y - (y1 + k * dy));
+  }
+
+  const boundsCache = new WeakMap();
+  let measureCtx = null;
+  function bounds(s) {
+    let bb = boundsCache.get(s);
+    if (bb) return bb;
+    const p = s.p;
+    if (s.k === 'text') {
+      measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
+      measureCtx.font = `${fontPx(s)}px ${WB_FONT}`;
+      const w = measureCtx.measureText(s.tx).width, hgt = fontPx(s) * 1.2;
+      bb = s.r ? [p[0] - w, p[1], p[0], p[1] + hgt] : [p[0], p[1], p[0] + w, p[1] + hgt];
+    } else {
+      bb = [Infinity, Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < p.length; i += 2) {
+        bb[0] = Math.min(bb[0], p[i]); bb[1] = Math.min(bb[1], p[i + 1]);
+        bb[2] = Math.max(bb[2], p[i]); bb[3] = Math.max(bb[3], p[i + 1]);
+      }
+    }
+    boundsCache.set(s, bb);
+    return bb;
+  }
+
+  // Is (x, y) on the shape's ink? Shapes are outlines, so the inside of a rectangle doesn't count.
+  function hitShape(s, x, y, tol) {
+    const bb = bounds(s), pad = tol + s.w / 2, p = s.p;
+    if (x < bb[0] - pad || x > bb[2] + pad || y < bb[1] - pad || y > bb[3] + pad) return false;
+    if (s.k === 'text' || p.length === 2) return true;
+    if (s.k === 'rect') {
+      return segDist(x, y, p[0], p[1], p[2], p[1]) <= pad || segDist(x, y, p[2], p[1], p[2], p[3]) <= pad
+        || segDist(x, y, p[2], p[3], p[0], p[3]) <= pad || segDist(x, y, p[0], p[3], p[0], p[1]) <= pad;
+    }
+    if (s.k === 'ell') {
+      const rx = Math.abs(p[2] - p[0]) / 2, ry = Math.abs(p[3] - p[1]) / 2;
+      if (rx < 1 || ry < 1) return segDist(x, y, p[0], p[1], p[2], p[3]) <= pad;
+      return Math.abs(Math.hypot((x - (p[0] + p[2]) / 2) / rx, (y - (p[1] + p[3]) / 2) / ry) - 1) * Math.min(rx, ry) <= pad;
+    }
+    for (let i = 0; i + 3 < p.length; i += 2) if (segDist(x, y, p[i], p[i + 1], p[i + 2], p[i + 3]) <= pad) return true;
+    return false;
+  }
+
+  // Shift while dragging: straight lines snap to 45°, rectangles and ellipses become squares and circles.
+  function constrain(k, x0, y0, x, y) {
+    const dx = x - x0, dy = y - y0;
+    let nx, ny;
+    if (k === 'rect' || k === 'ell') {
+      const d = Math.max(Math.abs(dx), Math.abs(dy));
+      nx = x0 + (dx < 0 ? -d : d); ny = y0 + (dy < 0 ? -d : d);
+    } else {
+      const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4), len = Math.hypot(dx, dy);
+      nx = x0 + Math.cos(a) * len; ny = y0 + Math.sin(a) * len;
+    }
+    return [Math.max(0, Math.min(BW, Math.round(nx))), Math.max(0, Math.min(BH, Math.round(ny)))];
+  }
+
+  /* ── painting ── */
+  function drawShape(ctx, s) {
+    const p = s.p;
+    ctx.strokeStyle = ctx.fillStyle = s.c;
+    ctx.lineWidth = s.w;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (s.k === 'text') {
+      const px = fontPx(s);
+      ctx.font = `${px}px ${WB_FONT}`;
+      ctx.textBaseline = 'middle';
+      ctx.direction = s.r ? 'rtl' : 'ltr';
+      ctx.textAlign = 'start';
+      ctx.fillText(s.tx, p[0], p[1] + px * 0.6);
+    } else if (s.k === 'rect') {
+      ctx.strokeRect(Math.min(p[0], p[2]), Math.min(p[1], p[3]), Math.abs(p[2] - p[0]), Math.abs(p[3] - p[1]));
+    } else if (s.k === 'ell') {
+      ctx.ellipse((p[0] + p[2]) / 2, (p[1] + p[3]) / 2, Math.abs(p[2] - p[0]) / 2, Math.abs(p[3] - p[1]) / 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (p.length === 2) {
+      ctx.arc(p[0], p[1], s.w / 2, 0, Math.PI * 2);            // a tap leaves a dot
+      ctx.fill();
+    } else {
+      ctx.moveTo(p[0], p[1]);
+      if (s.k === 'pen') {
+        // run the curve through the midpoints so freehand lines come out smooth
+        for (let i = 2; i + 3 < p.length; i += 2) ctx.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2);
+      }
+      ctx.lineTo(p[p.length - 2], p[p.length - 1]);
+      ctx.stroke();
+      if (s.k === 'arrow') {
+        const a = Math.atan2(p[3] - p[1], p[2] - p[0]), len = Math.max(14, s.w * 4);
+        ctx.beginPath();
+        ctx.moveTo(p[2] - len * Math.cos(a - 0.45), p[3] - len * Math.sin(a - 0.45));
+        ctx.lineTo(p[2], p[3]);
+        ctx.lineTo(p[2] - len * Math.cos(a + 0.45), p[3] - len * Math.sin(a + 0.45));
+        ctx.stroke();
+      }
+    }
+  }
+
+  function boardCtx(canvas, wipe) {
+    const ui = wb.ui;
+    if (!ui || !ui.scale) return null;
+    const ctx = canvas.getContext('2d');
+    if (wipe) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    ctx.setTransform(ui.scale, 0, 0, ui.scale, 0, 0);
+    return ctx;
+  }
+
+  function paintBase() {
+    const ctx = wb.ui && boardCtx(wb.ui.base, true);
+    if (ctx) for (const s of wb.shapes) drawShape(ctx, s);
+  }
+
+  function paintLive() {
+    const ctx = wb.ui && boardCtx(wb.ui.over, true);
+    if (!ctx) return;
+    const me = myId();
+    for (const { s, from } of wb.live.values()) {
+      drawShape(ctx, s);
+      if (from === me) continue;
+      // label other people's strokes while they draw
+      ctx.font = `500 22px ${WB_FONT}`;
+      ctx.textBaseline = 'bottom'; ctx.direction = 'ltr'; ctx.textAlign = 'start';
+      ctx.fillStyle = s.c;
+      ctx.fillText(nameOf(from), s.p[s.p.length - 2] + 12, s.p[s.p.length - 1] - 10);
+    }
+  }
+
+  function queueLivePaint() {
+    if (wb.paintQueued) return;
+    wb.paintQueued = true;
+    requestAnimationFrame(() => { wb.paintQueued = false; paintLive(); });
+  }
+
+  function resizeBoard() {
+    const ui = wb.ui;
+    if (!ui) return;
+    const w = ui.surface.clientWidth, hgt = ui.surface.clientHeight;
+    if (!w || !hgt) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pw = Math.round(w * dpr), ph = Math.round(hgt * dpr);
+    if (ui.base.width !== pw || ui.base.height !== ph) {
+      for (const c of [ui.base, ui.over]) { c.width = pw; c.height = ph; }
+    }
+    ui.scale = pw / BW;
+    paintBase();
+    paintLive();
+    placeText();
+  }
+
+  /* ── the drawing itself ── */
+  // Shapes from other people are untrusted input: keep only what is well-formed and within bounds.
+  function cleanShape(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const { id, k, c, p } = raw;
+    if (typeof id !== 'string' || !id || id.length > 40 || !WB_KINDS.includes(k)) return null;
+    if (typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c)) return null;
+    if (!Array.isArray(p) || p.length < 2 || p.length % 2 || p.length > MAX_PTS * 2) return null;
+    if (p.some((v) => typeof v !== 'number' || !isFinite(v))) return null;
+    const s = { id, k, c, w: Math.max(1, Math.min(40, Number(raw.w) || WB_SIZES[0])), p: p.map((v) => Math.max(-50, Math.min(BW + 50, Math.round(v)))) };
+    if (k === 'text') {
+      if (typeof raw.tx !== 'string' || !raw.tx.trim()) return null;
+      s.p = s.p.slice(0, 2); s.tx = raw.tx.slice(0, 200); s.r = !!raw.r;
+    } else if (k !== 'pen' && s.p.length !== 4) return null;
+    return s;
+  }
+
+  function commitShape(s, mine) {
+    if (wb.byId.has(s.id)) return;
+    let repaint = false;
+    if (wb.shapes.length >= MAX_SHAPES) { wb.byId.delete(wb.shapes.shift().id); repaint = true; }
+    wb.shapes.push(s);
+    wb.byId.set(s.id, s);
+    if (!wb.synced) wb.fresh.add(s.id);
+    if (mine) wb.mine.push(s.id);
+    if (repaint) paintBase();
+    else { const ctx = wb.ui && boardCtx(wb.ui.base, false); if (ctx) drawShape(ctx, s); }
+  }
+
+  function removeShapes(ids) {
+    let hit = false;
+    for (const id of ids) {
+      if (!wb.synced) wb.tombs.add(id);
+      if (wb.byId.delete(id)) hit = true;
+    }
+    if (!hit) return;
+    wb.shapes = wb.shapes.filter((s) => wb.byId.has(s.id));
+    paintBase();
+  }
+
+  function clearShapes() {
+    if (wb.cur) { clearInterval(wb.flushTimer); wb.cur = null; }
+    wb.shapes = []; wb.byId.clear(); wb.live.clear(); wb.mine = []; wb.redo = [];
+    if (!wb.synced) { wb.cleared = true; wb.fresh.clear(); }
+    paintBase();
+    paintLive();
+  }
+
+  function setShapes(list) {
+    wb.shapes = []; wb.byId = new Map();
+    for (const s of list.slice(-MAX_SHAPES)) if (!wb.byId.has(s.id)) { wb.byId.set(s.id, s); wb.shapes.push(s); }
+    wb.mine = wb.mine.filter((id) => wb.byId.has(id));
+    paintBase();
+  }
+
+  /* ── drawing with the pointer ── */
+  function boardPt(e, r) {
+    return [Math.max(0, Math.min(BW, Math.round((e.clientX - r.left) / r.width * BW))),
+      Math.max(0, Math.min(BH, Math.round((e.clientY - r.top) / r.height * BH)))];
+  }
+
+  function beginStroke(kind, x, y) {
+    const s = { id: newShapeId(), k: kind, c: wb.color, w: wb.size, p: kind === 'pen' ? [x, y] : [x, y, x, y] };
+    wb.cur = s; wb.out = []; wb.moved = false;
+    wb.live.set(s.id, { s, from: myId() });
+    wbSend({ t: 's', id: s.id, k: s.k, c: s.c, w: s.w, p: [x, y] });
+    clearInterval(wb.flushTimer);
+    wb.flushTimer = setInterval(flushStroke, 60);
+    paintLive();
+  }
+
+  // Streams the stroke in progress to the others a few times a second.
+  function flushStroke() {
+    const s = wb.cur;
+    if (!s) return;
+    if (s.k === 'pen') { if (wb.out.length) { wbSend({ t: 'm', id: s.id, p: wb.out }); wb.out = []; } }
+    else if (wb.moved) { wb.moved = false; wbSend({ t: 'm', id: s.id, p: s.p.slice(2) }); }
+  }
+
+  function endStroke(cancel) {
+    const s = wb.cur;
+    if (!s) return;
+    wb.cur = null;
+    clearInterval(wb.flushTimer);
+    wb.live.delete(s.id);
+    const empty = s.k !== 'pen' && Math.hypot(s.p[2] - s.p[0], s.p[3] - s.p[1]) < 4;     // a click without a drag
+    if (cancel || empty || !iCanDraw()) wbSend({ t: 'x', id: s.id });
+    else { commitShape(s, true); wb.redo = []; wbSend({ t: 'a', s }); }
+    paintLive();
+    renderBoardUI();
+  }
+
+  function cancelStroke() {
+    if (wb.cur) endStroke(true);
+    wb.pointer = null; wb.erasing = false; wb.erasePt = null; wb.textArmed = null;
+  }
+
+  function eraseAt(x, y) {
+    const ids = wb.shapes.filter((s) => hitShape(s, x, y, 10)).map((s) => s.id);
+    if (!ids.length) return;
+    removeShapes(ids);
+    wbSend({ t: 'd', ids });
+    renderBoardUI();
+  }
+
+  function onBoardDown(e) {
+    const ui = wb.ui;
+    if (ui.el.classList.contains('mini')) { pinned = 'wb'; syncAll(); return; }          // in the filmstrip: bring it back
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();                                   // no text selection, and no extra mouse events after a touch
+    const focused = document.activeElement;
+    if (focused && focused !== ui.input && focused !== document.body && focused.blur) focused.blur();
+    ui.pop.hidden = true;
+    const wasTyping = !ui.input.hidden;
+    commitText();
+    if (!iCanDraw() || wb.pointer !== null) return;
+    const [x, y] = boardPt(e, ui.over.getBoundingClientRect());
+    if (wb.tool === 'text') { wb.textArmed = wasTyping ? null : [x, y]; return; }        // the box opens on release
+    wb.pointer = e.pointerId;
+    try { ui.over.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+    if (wb.tool === 'eraser') { wb.erasing = true; wb.erasePt = [x, y]; eraseAt(x, y); }
+    else beginStroke(wb.tool, x, y);
+  }
+
+  function onBoardMove(e) {
+    if (e.pointerId !== wb.pointer) return;
+    if (!iCanDraw()) { cancelStroke(); return; }
+    const r = wb.ui.over.getBoundingClientRect();
+    if (wb.erasing) {
+      // walk the path so a fast swipe doesn't jump over thin lines
+      const [x, y] = boardPt(e, r), [px, py] = wb.erasePt || [x, y];
+      const steps = Math.max(1, Math.ceil(Math.hypot(x - px, y - py) / 8));
+      for (let i = 1; i <= steps; i++) eraseAt(px + (x - px) * i / steps, py + (y - py) * i / steps);
+      wb.erasePt = [x, y];
+      return;
+    }
+    if (!wb.cur) return;
+    if (wb.cur.k === 'pen') {
+      const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      for (const ev of events.length ? events : [e]) {
+        const s = wb.cur, n = s.p.length, [x, y] = boardPt(ev, r);
+        if (Math.hypot(x - s.p[n - 2], y - s.p[n - 1]) < 3) continue;
+        s.p.push(x, y);
+        wb.out.push(x, y);
+        // a very long line is stored as several shapes so each one fits in a single message
+        if (s.p.length >= SPLIT_PTS * 2) { endStroke(false); beginStroke('pen', x, y); }
+      }
+    } else {
+      const s = wb.cur;
+      let [x, y] = boardPt(e, r);
+      if (e.shiftKey) [x, y] = constrain(s.k, s.p[0], s.p[1], x, y);
+      s.p[2] = x; s.p[3] = y;
+      wb.moved = true;
+    }
+    queueLivePaint();
+  }
+
+  function onBoardUp(e) {
+    if (wb.textArmed) {
+      const [x, y] = wb.textArmed;
+      wb.textArmed = null;
+      if (e.type === 'pointerup' && wb.tool === 'text' && iCanDraw()) openText(x, y);
+      return;
+    }
+    if (e.pointerId !== wb.pointer) return;
+    wb.pointer = null;
+    try { wb.ui.over.releasePointerCapture(e.pointerId); } catch (err) { /* already released */ }
+    if (wb.erasing) { wb.erasing = false; wb.erasePt = null; return; }
+    endStroke(e.type === 'pointercancel');
+  }
+
+  /* ── text ── */
+  function openText(x, y) {
+    const input = wb.ui.input;
+    wb.textAt = [x, y];
+    input.value = '';
+    input.hidden = false;
+    placeText();
+    input.focus({ preventScroll: true });
+  }
+
+  // Keeps the typing box where the text will land: it grows away from the click, to the left for Arabic.
+  function placeText() {
+    const ui = wb.ui;
+    if (!ui || ui.input.hidden || !wb.textAt) return;
+    const k = ui.surface.clientWidth / BW, [x, y] = wb.textAt, r = textDir(ui.input.value), st = ui.input.style;
+    st.fontSize = (16 + wb.size * 4) * k + 'px';
+    st.color = wb.color;
+    st.top = y * k + 'px';
+    st.left = r ? '0' : x * k + 'px';
+    st.width = Math.max(40, r ? x * k : ui.surface.clientWidth - x * k) + 'px';
+    ui.input.dir = r ? 'rtl' : 'ltr';
+  }
+
+  function commitText() {
+    const ui = wb.ui;
+    if (!ui || ui.input.hidden) return;
+    const tx = ui.input.value.trim().slice(0, 200), at = wb.textAt;
+    ui.input.hidden = true;
+    wb.textAt = null;
+    if (!tx || !at || !iCanDraw()) return;
+    const s = { id: newShapeId(), k: 'text', c: wb.color, w: wb.size, p: at, tx, r: textDir(tx) };
+    commitShape(s, true);
+    wb.redo = [];
+    wbSend({ t: 'a', s });
+    renderBoardUI();
+  }
+
+  function cancelText() {
+    if (wb.ui && !wb.ui.input.hidden) { wb.ui.input.hidden = true; wb.textAt = null; }
+  }
+
+  /* ── toolbar actions ── */
+  function boardUndo() {
+    if (!iCanDraw()) return;
+    while (wb.mine.length) {
+      const s = wb.byId.get(wb.mine.pop());
+      if (!s) continue;                                   // someone already erased it
+      removeShapes([s.id]);
+      wb.redo.push(s);
+      wbSend({ t: 'd', ids: [s.id] });
+      break;
+    }
+    renderBoardUI();
+  }
+
+  function boardRedo() {
+    const s = iCanDraw() && wb.redo.pop();
+    if (!s) return;
+    commitShape(s, true);
+    wbSend({ t: 'a', s });
+    renderBoardUI();
+  }
+
+  // Clearing wipes the board for everyone, so it takes two clicks.
+  function askClearBoard() {
+    const ui = wb.ui;
+    if (!iCanDraw() || !wb.shapes.length) return;
+    if (!ui.clearArmed) {
+      ui.clearArmed = setTimeout(() => { ui.clearArmed = 0; renderBoardUI(); }, 3500);
+      toast(t('clearConfirm'), 3500);
+    } else {
+      clearTimeout(ui.clearArmed);
+      ui.clearArmed = 0;
+      clearShapes();
+      wbSend({ t: 'c' });
+    }
+    renderBoardUI();
+  }
+
+  function saveBoard() {
+    const c = document.createElement('canvas');
+    c.width = BW; c.height = BH;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, BW, BH);
+    for (const s of wb.shapes) drawShape(ctx, s);
+    c.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `whiteboard-${String((room && room.name) || 'meeting').replace(/[^\w.-]+/g, '_')}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    }, 'image/png');
+  }
+
+  /* ── opening, closing, locking ── */
+  function closeBoardLocally() {
+    cancelStroke();
+    cancelText();
+    wb.open = false; wb.owner = ''; wb.locked = false;
+  }
+
+  function toggleBoard() {
+    if (!room) return;
+    if (!wb.open) {
+      if (!wb.synced) return;
+      wb.open = true; wb.owner = myId(); wb.locked = false;
+      pinned = null;                                      // the board takes the stage
+      wbSend({ t: 'open' });
+      syncAll();
+    } else if (wb.owner === myId()) {
+      closeBoard();
+    } else {
+      toast(t('boardOnlyOwner', { name: nameOf(wb.owner) }));
+    }
+  }
+
+  function closeBoard() {
+    if (!wb.open || wb.owner !== myId()) return;
+    closeBoardLocally();
+    wbSend({ t: 'close' });
+    syncAll();
+  }
+
+  function toggleBoardLock() {
+    if (!wb.open || wb.owner !== myId()) return;
+    wb.locked = !wb.locked;
+    wbSend({ t: 'lock', v: wb.locked });
+    renderBoardUI();
+  }
+
+  /* ── catching up after joining ── */
+  function startBoardSync() {
+    clearTimeout(wb.syncTimer);
+    wb.fresh.clear(); wb.tombs.clear(); wb.incoming = []; wb.stateFrom = ''; wb.cleared = false; wb.metaTouched = false;
+    const r = room;
+    if (!r || !r.remoteParticipants.size) { wb.synced = true; renderBar(); return; }
+    wb.synced = false;
+    renderBar();
+    let asked = 0, waits = 0;
+    const ask = () => {
+      if (room !== r || wb.synced) return;
+      if (wb.stateFrom) {
+        if (waits++ < 10) { wb.syncTimer = setTimeout(ask, 2000); return; }      // a large board is still arriving
+        wb.stateFrom = ''; wb.incoming = [];
+      }
+      if (asked === 2) { finishBoardSync(); return; }                          // nobody answered: nothing to catch up on
+      wbSend({ t: 'hello', all: asked });                                       // first one participant, then anyone
+      asked++;
+      wb.syncTimer = setTimeout(ask, 2000);
+    };
+    wb.syncTimer = setTimeout(ask, 300);
+  }
+
+  function finishBoardSync() {
+    clearTimeout(wb.syncTimer);
+    wb.synced = true;
+    wb.fresh.clear(); wb.tombs.clear(); wb.incoming = []; wb.stateFrom = ''; wb.cleared = false; wb.metaTouched = false;
+    renderBar();
+  }
+
+  function answerHello(to, all) {
+    if (!wb.synced || !room) return;
+    if (!all) {
+      // One answer is enough: the participant with the lowest identity sends it.
+      const me = myId();
+      for (const id of room.remoteParticipants.keys()) if (id !== to && id < me) return;
+    }
+    sendBoardState(to);
+  }
+
+  async function sendBoardState(to) {
+    const meta = { t: 'state', open: wb.open, owner: wb.owner, locked: wb.locked };
+    const enc = new TextEncoder(), chunks = [[]];
+    let size = 0;
+    for (const s of wb.shapes) {                           // split so each message stays well under the data-channel limit
+      const len = enc.encode(JSON.stringify(s)).length;
+      if (size + len > 12000 && chunks[chunks.length - 1].length) { chunks.push([]); size = 0; }
+      chunks[chunks.length - 1].push(s);
+      size += len;
+    }
+    for (let i = 0; i < chunks.length; i++) {
+      try { await sendData(WB_TOPIC, { ...meta, i, n: chunks.length, shapes: chunks[i] }, [to]); } catch (e) { return; }
+    }
+  }
+
+  function takeState(from, m) {
+    if (wb.synced || (wb.stateFrom && wb.stateFrom !== from)) return;
+    const n = m.n | 0, i = m.i | 0;
+    if (n < 1 || n > 2000 || i < 0 || i >= n) return;
+    wb.stateFrom = from;
+    if (Array.isArray(m.shapes)) {
+      for (const raw of m.shapes) { const s = cleanShape(raw); if (s && wb.incoming.length < MAX_SHAPES) wb.incoming.push(s); }
+    }
+    if (i < n - 1) return;
+    // Last piece. Whatever was drawn, erased or cleared while the picture was on its way is newer than the picture.
+    const snap = wb.cleared ? [] : wb.incoming.filter((s) => !wb.tombs.has(s.id) && !wb.fresh.has(s.id));
+    setShapes([...snap, ...wb.shapes.filter((s) => wb.fresh.has(s.id))]);
+    if (!wb.metaTouched) {
+      const here = typeof m.owner === 'string' && (m.owner === myId() || room.remoteParticipants.has(m.owner));
+      wb.open = !!m.open && here;
+      wb.owner = wb.open ? m.owner : '';
+      wb.locked = wb.open && !!m.locked;
+    }
+    finishBoardSync();
+    syncAll();
+  }
+
+  /* ── messages from the others ── */
+  function onBoardMsg(from, m) {
+    const id = from.identity;
+    const allowed = !wb.synced || canDraw(id);             // until I know the board's state I can't judge, so I listen
+    switch (m.t) {
+      case 'open':
+        if (!wb.open) {
+          wb.open = true; wb.owner = id; wb.locked = false;
+          pinned = null;
+          toast(t('boardOpened', { name: displayName(from) }));
+        } else if (id < wb.owner) {
+          wb.owner = id; wb.locked = false;                // two people opened it at once: the lowest identity keeps it
+        }
+        wb.metaTouched = true;
+        syncAll();
+        break;
+      case 'close':
+        if (!wb.open || (wb.synced && id !== wb.owner)) break;
+        closeBoardLocally();
+        wb.metaTouched = true;
+        toast(t('boardClosed', { name: displayName(from) }));
+        syncAll();
+        break;
+      case 'lock':
+        if (!wb.open || id !== wb.owner) break;
+        wb.locked = !!m.v;
+        wb.metaTouched = true;
+        if (!iCanDraw()) { cancelStroke(); cancelText(); }
+        renderBoardUI();
+        break;
+      case 'hello': answerHello(id, !!m.all); break;
+      case 'state': takeState(id, m); break;
+      case 's': {
+        if (!allowed || wb.live.size >= 64 || wb.byId.has(m.id) || !Array.isArray(m.p)) break;
+        const s = cleanShape({ id: m.id, k: m.k, c: m.c, w: m.w, p: m.k === 'pen' ? m.p : [...m.p, ...m.p] });
+        if (s && s.k !== 'text') { wb.live.set(s.id, { s, from: id }); queueLivePaint(); }
+        break;
+      }
+      case 'm': {
+        const cur = wb.live.get(m.id);
+        if (!cur || cur.from !== id || !Array.isArray(m.p) || m.p.length < 2 || m.p.length % 2 || m.p.length > 400) break;
+        if (m.p.some((v) => typeof v !== 'number' || !isFinite(v))) break;
+        const pts = m.p.map((v) => Math.max(-50, Math.min(BW + 50, Math.round(v))));
+        if (cur.s.k !== 'pen') { cur.s.p[2] = pts[pts.length - 2]; cur.s.p[3] = pts[pts.length - 1]; }
+        else if (cur.s.p.length + pts.length <= MAX_PTS * 2) cur.s.p.push(...pts);
+        queueLivePaint();
+        break;
+      }
+      case 'x': {
+        const cur = wb.live.get(m.id);
+        if (cur && cur.from === id) { wb.live.delete(m.id); queueLivePaint(); }
+        break;
+      }
+      case 'a': {
+        const s = allowed && cleanShape(m.s);
+        if (!s) break;
+        const cur = wb.live.get(s.id);
+        if (cur && cur.from === id) { wb.live.delete(s.id); queueLivePaint(); }
+        commitShape(s, false);
+        renderBoardUI();
+        break;
+      }
+      case 'd':
+        if (!allowed || !Array.isArray(m.ids) || m.ids.length > 500) break;
+        removeShapes(m.ids.filter((x) => typeof x === 'string'));
+        renderBoardUI();
+        break;
+      case 'c':
+        if (!allowed) break;
+        clearShapes();
+        toast(t('boardCleared', { name: displayName(from) }));
+        renderBoardUI();
+        break;
+    }
+  }
+
+  function boardParticipantLeft(identity) {
+    for (const [id, v] of wb.live) if (v.from === identity) wb.live.delete(id);
+    if (wb.stateFrom === identity) { wb.stateFrom = ''; wb.incoming = []; }      // they left mid-transfer: someone else is asked
+    if (wb.open && wb.owner === identity) closeBoardLocally();                   // the board leaves with whoever opened it
+    queueLivePaint();
+  }
+
+  function resetBoard() {
+    clearTimeout(wb.syncTimer);
+    clearInterval(wb.flushTimer);
+    wb.open = false; wb.owner = ''; wb.locked = false;
+    wb.shapes = []; wb.byId.clear(); wb.live.clear(); wb.mine = []; wb.redo = [];
+    wb.cur = null; wb.pointer = null; wb.erasing = false; wb.erasePt = null; wb.textAt = null; wb.textArmed = null;
+    wb.synced = true; wb.fresh.clear(); wb.tombs.clear(); wb.incoming = []; wb.stateFrom = ''; wb.cleared = false; wb.metaTouched = false;
+    if (wb.ui) { wb.ui.input.hidden = true; wb.ui.pop.hidden = true; paintBase(); paintLive(); }
+  }
+
+  /* ── the board's tile ── */
+  function wbBtn(iconName, key, onClick) {
+    const b = h('button', 'wb-btn');
+    b.type = 'button';
+    b.title = t(key);
+    b.setAttribute('aria-label', b.title);
+    b.append(icon(iconName));
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function buildBoard() {
+    const ui = { scale: 0, raf: 0, clearArmed: 0, toolBtns: {} };
+    ui.el = h('div', 'tile wb');
+
+    // header: who opened it, a notice when drawing is restricted, and the owner's controls
+    ui.titleText = h('span');
+    const title = h('div', 'wb-chip');
+    title.append(icon('draw'), ui.titleText);
+    ui.noteText = h('span');
+    ui.note = h('div', 'wb-chip wb-note');
+    ui.note.append(icon('lock'), ui.noteText);
+    ui.lockBtn = wbBtn('lock_open', 'lockOn', toggleBoardLock);
+    ui.closeBtn = wbBtn('close', 'boardClose', closeBoard);
+    const head = h('div', 'wb-head');
+    head.append(title, ui.note, h('span', 'wb-gap'), ui.lockBtn, ui.closeBtn);
+
+    // surface: finished shapes on one canvas, strokes in progress on another, plus the typing box
+    ui.base = document.createElement('canvas');
+    ui.over = document.createElement('canvas');
+    ui.over.className = 'wb-over';
+    ui.input = document.createElement('input');
+    ui.input.className = 'wb-text';
+    ui.input.type = 'text';
+    ui.input.maxLength = 200;
+    ui.input.autocomplete = 'off';
+    ui.input.placeholder = t('textPh');
+    ui.input.hidden = true;
+    ui.surface = h('div', 'wb-surface');
+    ui.surface.append(ui.base, ui.over, ui.input);
+    const area = h('div', 'wb-area');
+    area.append(ui.surface);
+
+    // toolbar
+    const box = h('div', 'wb-box');
+    for (const [tool, ic, key] of WB_TOOLS) {
+      ui.toolBtns[tool] = wbBtn(ic, key, () => { commitText(); wb.tool = tool; ui.pop.hidden = true; renderBoardUI(); });
+      box.append(ui.toolBtns[tool]);
+    }
+    ui.swatch = h('span', 'wb-swatch');
+    ui.colorBtn = h('button', 'wb-btn');
+    ui.colorBtn.type = 'button';
+    ui.colorBtn.title = t('colorSize');
+    ui.colorBtn.setAttribute('aria-label', ui.colorBtn.title);
+    ui.colorBtn.append(ui.swatch);
+    ui.colorBtn.addEventListener('click', () => { ui.pop.hidden = !ui.pop.hidden; });
+    ui.undoBtn = wbBtn('undo', 'undo', boardUndo);
+    ui.redoBtn = wbBtn('redo', 'redo', boardRedo);
+    ui.clearBtn = wbBtn('delete', 'clearBoard', askClearBoard);
+    ui.saveBtn = wbBtn('download', 'saveBoard', saveBoard);
+    box.append(h('span', 'wb-sep'), ui.colorBtn, h('span', 'wb-sep'), ui.undoBtn, ui.redoBtn, ui.clearBtn, ui.saveBtn);
+    ui.tools = h('div', 'wb-tools');
+    ui.tools.append(box);
+
+    // colour and thickness
+    ui.pop = h('div', 'wb-pop');
+    ui.pop.hidden = true;
+    const colors = h('div', 'wb-row'), sizes = h('div', 'wb-row');
+    ui.colorDots = WB_COLORS.map((c) => {
+      const d = h('button', 'wb-dot');
+      d.type = 'button';
+      d.style.background = c;
+      d.setAttribute('aria-label', c);
+      d.addEventListener('click', () => { wb.color = c; placeText(); renderBoardUI(); });
+      return d;
+    });
+    ui.sizeDots = WB_SIZES.map((w) => {
+      const d = h('button', 'wb-size'), dot = h('i');
+      d.type = 'button';
+      d.setAttribute('aria-label', String(w));
+      dot.style.width = dot.style.height = (w + 4) + 'px';
+      d.append(dot);
+      d.addEventListener('click', () => { wb.size = w; placeText(); renderBoardUI(); });
+      return d;
+    });
+    colors.append(...ui.colorDots);
+    sizes.append(...ui.sizeDots);
+    ui.pop.append(colors, sizes);
+
+    // label for when the board sits in the filmstrip
+    const name = h('div', 'tile-name');
+    name.append(h('span', 'tile-name-text', t('board')));
+
+    ui.el.append(area, head, ui.tools, ui.pop, name);
+
+    ui.over.addEventListener('pointerdown', onBoardDown);
+    ui.over.addEventListener('pointermove', onBoardMove);
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) ui.over.addEventListener(ev, onBoardUp);
+    ui.input.addEventListener('input', placeText);
+    ui.input.addEventListener('blur', commitText);
+    ui.input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); commitText(); }
+      else if (e.key === 'Escape') { e.stopPropagation(); cancelText(); }
+    });
+    new ResizeObserver(() => { cancelAnimationFrame(ui.raf); ui.raf = requestAnimationFrame(resizeBoard); }).observe(ui.surface);
+    return ui;
+  }
+
+  // The board's DOM is built once and kept, so reopening it shows the drawing straight away.
+  function mountBoard() {
+    if (!wb.ui) wb.ui = buildBoard();
+    const el = wb.ui.el;
+    el.classList.remove('ready', 'floating', 'mini');
+    els.stage.append(el);
+    tiles.set('wb', { key: 'wb', kind: 'wb', el, p: null, ready: false });
+  }
+
+  function renderBoardUI() {
+    const ui = wb.ui;
+    if (!ui || !wb.open) return;
+    const mine = wb.owner === myId(), can = iCanDraw();
+    ui.titleText.textContent = t('boardBy', { name: nameOf(wb.owner) });
+    ui.lockBtn.hidden = ui.closeBtn.hidden = !mine;
+    ui.lockBtn.firstElementChild.textContent = wb.locked ? 'lock' : 'lock_open';
+    ui.lockBtn.classList.toggle('active', wb.locked);
+    ui.lockBtn.title = t(wb.locked ? 'lockOff' : 'lockOn');
+    ui.lockBtn.setAttribute('aria-label', ui.lockBtn.title);
+    ui.note.hidden = can;
+    ui.noteText.textContent = can ? '' : t('boardLocked', { name: nameOf(wb.owner) });
+    for (const tool in ui.toolBtns) {
+      ui.toolBtns[tool].classList.toggle('active', can && tool === wb.tool);
+      ui.toolBtns[tool].disabled = !can;
+    }
+    ui.colorBtn.disabled = !can;
+    ui.swatch.style.background = wb.color;
+    ui.colorDots.forEach((d, i) => d.classList.toggle('active', WB_COLORS[i] === wb.color));
+    ui.sizeDots.forEach((d, i) => d.classList.toggle('active', WB_SIZES[i] === wb.size));
+    ui.undoBtn.disabled = !can || !wb.mine.some((id) => wb.byId.has(id));
+    ui.redoBtn.disabled = !can || !wb.redo.length;
+    ui.clearBtn.disabled = !can || !wb.shapes.length;
+    ui.clearBtn.classList.toggle('danger', !!ui.clearArmed && !ui.clearBtn.disabled);
+    ui.saveBtn.disabled = !wb.shapes.length;
+    ui.over.style.cursor = !can ? 'not-allowed' : wb.tool === 'text' ? 'text' : wb.tool === 'eraser' ? ERASER_CURSOR : 'crosshair';
+    if (!can) ui.pop.hidden = true;
+  }
+
   /* ─────────────────────────── Wiring ─────────────────────────── */
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-tip]').forEach((el) => setTip(el, el.dataset.i18nTip));
@@ -1595,6 +2569,7 @@
   els.btnMic.addEventListener('click', () => toggleDevice('mic'));
   els.btnCam.addEventListener('click', () => toggleDevice('cam'));
   els.btnShare.addEventListener('click', toggleShare);
+  els.btnBoard.addEventListener('click', toggleBoard);
   els.btnHand.addEventListener('click', toggleHand);
   els.btnLeave.addEventListener('click', leave);
   els.btnMore.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
@@ -1647,8 +2622,14 @@
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) els.btnShare.hidden = true;
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeMenu();
-    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+    if (e.key === 'Escape') { closeMenu(); cancelStroke(); if (wb.ui) wb.ui.pop.hidden = true; }
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    if (screen === 'room' && wb.open && (e.code === 'KeyZ' || e.code === 'KeyY') && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+      e.preventDefault();
+      if (e.code === 'KeyY' || e.shiftKey) boardRedo(); else boardUndo();
+      return;
+    }
+    if (e.shiftKey) return;
     const kind = e.code === 'KeyD' ? 'mic' : e.code === 'KeyE' ? 'cam' : null;
     if (!kind || screen === 'ended') return;
     e.preventDefault();
